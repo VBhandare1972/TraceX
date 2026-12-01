@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>TraceX Security Monitor</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      width: 380px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      padding: 16px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 15px;
+      color: #1e293b;
+    }
+    .live-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #15803d;
+    }
+    .status-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 16px;
+      border: 1.5px solid #e2e8f0;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .badges-row {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .status-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+    .badge-safe {
+      background: #dcfce7;
+      color: #15803d;
+    }
+    .badge-suspicious {
+      background: #fef3c7;
+      color: #b45309;
+    }
+    .badge-dangerous {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+    .action-pill-blocked {
+      background: #dc2626;
+      color: #ffffff;
+    }
+    .action-pill-allowed {
+      background: #0f172a;
+      color: #ffffff;
+    }
+    .domain-text {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #334155;
+      word-break: break-all;
+      margin-bottom: 10px;
+      font-family: Consolas, monospace;
+    }
+    .risk-meter {
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+    .risk-label {
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .toggle-block-btn {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s;
+    }
+    .btn-do-unblock {
+      background: #dc2626;
+      color: #ffffff;
+    }
+    .btn-do-unblock:hover {
+      background: #b91c1c;
+    }
+    .btn-do-block {
+      background: #fee2e2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+    }
+    .btn-do-block:hover {
+      background: #dc2626;
+      color: #ffffff;
+    }
+    .reasons-box {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .reasons-box.danger-box {
+      background: #fef2f2;
+      border-color: #dc2626;
+    }
+    .reasons-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: #64748b;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .reasons-box.danger-box .reasons-title {
+      color: #dc2626;
+    }
+    .reasons-list {
+      list-style: none;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .reasons-list li {
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .reasons-box.danger-box .reasons-list li {
+      color: #dc2626;
+      font-weight: 700;
+    }
+    .quick-scan-box {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .quick-scan-box label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+    .input-row {
+      display: flex;
+      gap: 6px;
+    }
+    .input-row input {
+      flex: 1;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      outline: none;
+    }
+    .input-row button {
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .dashboard-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      text-align: center;
+      background: #0f172a;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 11px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: background 0.15s;
+    }
+    .dashboard-btn:hover {
+      background: #1e293b;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        <path d="M9 12l2 2 4-4"/>
+      </svg>
+      <span>TraceX AI Security</span>
+    </div>
+    <span class="live-pill">ACTIVE SHIELD</span>
+  </div>
+
+  <div class="status-card">
+    <div class="badges-row">
+      <span id="statusBadge" class="status-badge badge-safe">SAFE</span>
+      <span id="blockStateBadge" class="status-badge action-pill-allowed">NOT BLOCKED (ALLOWED)</span>
+    </div>
+    <div id="domainText" class="domain-text">Scanning active tab...</div>
+    <div id="riskMeter" class="risk-meter" style="color: #16a34a;">0%</div>
+    <div class="risk-label">AI Threat Risk Score</div>
+
+    <!-- User Option to Block or Unblock Current Website -->
+    <button id="toggleBlockBtn" class="toggle-block-btn btn-do-block" style="display:none;">
+      Block This Website
+    </button>
+  </div>
+
+  <!-- Duplicate / Fake Website Detection Box in Popup -->
+  <div id="popupDuplicateBox" style="display:none;background:#eff6ff;border:1.5px solid #2563eb;border-radius:10px;padding:12px;margin-bottom:12px;">
+    <div id="popupDupTitle" style="font-size:11px;font-weight:800;color:#1d4ed8;text-transform:uppercase;margin-bottom:4px;">
+      DUPLICATE / FAKE WEBSITE DETECTED
+    </div>
+    <p style="font-size:12px;font-weight:700;color:#0f172a;line-height:1.45;margin-bottom:8px;">
+      “This appears to be a duplicate or fake website. The original website is available. Do you want to open the original website instead?”
+    </p>
+    <div id="popupOrigUrl" style="font-size:11.5px;font-weight:700;color:#15803d;margin-bottom:8px;word-break:break-all;"></div>
+    <div style="display:flex;gap:6px;">
+      <button id="popupOpenOrigBtn" style="flex:1;background:#2563eb;color:#ffffff;border:none;padding:8px 10px;border-radius:6px;font-size:11.5px;font-weight:800;cursor:pointer;">
+        Open Original Website
+      </button>
+      <button id="popupStayBtn" style="background:#ffffff;color:#334155;border:1px solid #cbd5e1;padding:8px 10px;border-radius:6px;font-size:11.5px;font-weight:700;cursor:pointer;">
+        Stay / Go Back
+      </button>
+    </div>
+  </div>
+
+  <div id="reasonsContainer" class="reasons-box">
+    <div id="reasonsTitle" class="reasons-title">Security Assessment</div>
+    <ul id="reasonsList" class="reasons-list">
+      <li>Analyzing active website security features...</li>
+    </ul>
+  </div>
+
+  <div class="quick-scan-box">
+    <label>Test / Scan Any URL</label>
+    <div class="input-row">
+      <input type="text" id="manualUrlInput" placeholder="e.g. http://paypal-verify.top/login" />
+      <button id="manualScanBtn">Scan</button>
+    </div>
+  </div>
+
+  <a href="http://127.0.0.1:8000/dashboard" target="_blank" class="dashboard-btn">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="7" height="7"/>
+      <rect x="14" y="3" width="7" height="7"/>
+      <rect x="14" y="14" width="7" height="7"/>
+      <rect x="3" y="14" width="7" height="7"/>
+    </svg>
+    <span>Open Security Dashboard</span>
+  </a>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TraceX Project Modules Architecture</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 28px;
+    }
+
+    .diagram-wrapper {
+      max-width: 1280px;
+      width: 100%;
+    }
+
+    /* 3 COLUMN HEADERS */
+    .col-headers {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      margin-bottom: 14px;
+      padding: 0 8px;
+    }
+
+    .col-header {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .col-header.col-1 { color: #1d4ed8; }
+    .col-header.col-2 { color: #6d28d9; }
+    .col-header.col-3 { color: #0f766e; }
+
+    /* 3x3 CARDS GRID */
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px 28px;
+      position: relative;
+      margin-bottom: 28px;
+    }
+
+    .module-card {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 22px 24px;
+      border: 1.5px solid #e2e8f0;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .num-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13px;
+      line-height: 1.1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .bg-blue { background: #1d4ed8; }
+    .bg-teal { background: #0f766e; }
+    .bg-green { background: #15803d; }
+    .bg-purple { background: #6d28d9; }
+    .bg-indigo { background: #4338ca; }
+    .bg-red { background: #b91c1c; }
+
+    .module-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.3px;
+    }
+
+    .module-desc {
+      font-size: 13.5px;
+      color: #475569;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .pill-bar {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 8px 12px;
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .text-blue { color: #1d4ed8; }
+    .text-teal { color: #0f766e; }
+    .text-green { color: #15803d; }
+    .text-purple { color: #6d28d9; }
+    .text-red { color: #b91c1c; }
+
+    /* CENTER BOTTOM: CORE DECISION FLOW CARD */
+    .core-flow-card {
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+
+    .core-flow-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #0f172a;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .core-steps {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      width: 100%;
+    }
+
+    .step-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .step-arrow {
+      font-size: 18px;
+      font-weight: 800;
+      color: #64748b;
+      margin-bottom: 18px;
+    }
+
+    /* BOTTOM DARK PIPELINE BAR */
+    .bottom-pipeline {
+      background: #0f172a;
+      border-radius: 14px;
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #ffffff;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
+    }
+
+    .pipe-step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    .pipe-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .pipe-arrow {
+      color: #64748b;
+      font-weight: 800;
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="diagram-wrapper">
+    <!-- 3 COLUMN HEADERS -->
+    <div class="col-headers">
+      <div class="col-header col-1">1. URL MONITORING &amp; EXTRACTION</div>
+      <div class="col-header col-2">2. AI &amp; THREAT INTELLIGENCE</div>
+      <div class="col-header col-3">3. PREVENTION &amp; USER PROTECTION</div>
+    </div>
+
+    <!-- 3x3 MODULE CARDS GRID -->
+    <div class="modules-grid">
+      <!-- ROW 1, COL 1: MODULE 01 -->
+      <div class="module-card">
+        <div>
+          <div class="card-top">
+            <div class="num-circle bg-blue"><span>0</span><span>1</span></div>
+            <div class="module-title">Navigation Interceptor</div>
+          </div>
+          <div class="module-desc">
+            Captures every website URL in real time before the webpage loads in the browser.
+          </div>
+        </div>
+        <div class="pill-bar text-blue">URL CAPTURE • PRE-NAVIGATION • ACTIVE TAB</div>
+      </div>
+
+      <!-- ROW 1, COL 2: MODULE 03 -->
+      <div class="module-card">
+        <div>
+          <div class="card-top">
+            <div class="num-circle bg-purple"><span>0</span><span>3</span></div>
+            <div class="module-title">Random Forest AI Engine</div>
+          </div>
+          <div class="module-desc">
+            Analyzes 20 website security features across 150 decision trees to detect zero-day phishing.
+          </div>
+        </div>
+        <div class="pill-bar text-purple">20 FEATURES → RANDOM FOREST → ML PROBABILITY</div>
+      </div>
+
+      <!-- ROW 1, COL 3: MODULE 06 -->
+      <div class="module-card">
+        <div>
+          <div class="card-top">
+            <div class="num-circle bg-blue"><span>0</span><span>6</span></div>
+            <div class="module-title">Automatic Website Blocker</div>
+          </div>
+          <div class="module-desc">
+            Cancels dangerous navigation immediately and redirects to the local security block page.
+          </div>
+        </div>
+        <div class="pill-bar text-blue">STOP LOAD • RED BLOCK REASONS • UNBLOCK OPTION</div>
+      </div>
+
+      <!-- ROW 2, COL 1: MODULE 02 -->
+      <div class="module-card">
+        <div>
+          <div class="card-top">
+            <div class="num-circle bg-teal"><span>0</span><span>2</span></div>
+            <div class="module-title">12-Signal Feature Extractor</div>
+          </div>
+          <div class="module-desc">
+            Extracts lexical, domain, HTTPS/SSL, bait words, and external link indicators from the site.
+          </div>
+        </div>
+        <div class="pill-bar text-teal">LEXICAL • HTTPS/SSL • BAIT KEYWORDS • DOM LINKS</div>
+      </div>
+
+      <!-- ROW 2, COL 2: MODULE 05 -->
+      <div class="module-card">
+        <div>
+          <div class="card-top">
+            <div class="num-circle bg-purple"><span>0</span><span>5</span></div>
+            <div class="module-title">Threat Intelligence Fusion</div>
+          </div>
+          <div class="module-desc">
+            Combines ML prediction with Google Safe Browsing, VirusTotal, and PhishTank checks.
+          </div>
+        </div>
+        <div class="pill-bar text-purple">ML SCORE + THREAT INTEL → RISK SCORE (0-100%)</div>
+      </div>
+
+      <!-- ROW 2, COL 3: MODULE 07 -->
+      <div class="module-card">
+        <div>
+          <div class="card-top">
+            <div class="num-circle bg-teal"><span>0</span><span>7</span></div>
+            <div class="module-title">Instant Warning &amp; Popup UI</div>
+          </div>
+          <div class="module-desc">
+            Displays live badge alerts, suspicious site warning modals, and 1-click Block/Unblock controls.
+          </div>
+        </div>
+        <div class="pill-bar text-teal">SAFE • SUSPICIOUS • DANGEROUS • USER CONTROL</div>
+      </div>
+
+      <!-- ROW 3, COL 1: MODULE 04 -->
+      <div class="module-card">
+        <div>
+          <div class="card-top">
+            <div class="num-circle bg-green"><span>0</span><span>4</span></div>
+            <div class="module-title">Security Telemetry Store</div>
+          </div>
+          <div class="module-desc">
+            Maintains scan history, blocked URL audit logs, and user-unblocked whitelist records.
+          </div>
+        </div>
+        <div class="pill-bar text-green">SCAN HISTORY • WHITELIST • BLOCKLIST DB</div>
+      </div>
+
+      <!-- ROW 3, COL 2: CORE DECISION FLOW -->
+      <div class="core-flow-card">
+        <div class="core-flow-title">CORE DECISION FLOW</div>
+        <div class="core-steps">
+          <div class="step-item">
+            <div class="step-circle bg-teal">1</div>
+            <span class="step-label">Detect</span>
+          </div>
+          <span class="step-arrow">→</span>
+          <div class="step-item">
+            <div class="step-circle bg-blue">2</div>
+            <span class="step-label">Decide (AI)</span>
+          </div>
+          <span class="step-arrow">→</span>
+          <div class="step-item">
+            <div class="step-circle bg-red">3</div>
+            <span class="step-label">Prevent</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROW 3, COL 3: MODULE 08 -->
+      <div class="module-card">
+        <div>
+          <div class="card-top">
+            <div class="num-circle bg-red"><span>0</span><span>8</span></div>
+            <div class="module-title">Cybersecurity Dashboard</div>
+          </div>
+          <div class="module-desc">
+            Provides real-time threat analytics, risk percentages, blocked history, and CSV audit export.
+          </div>
+        </div>
+        <div class="pill-bar text-red">ANALYTICS • BLOCKED LOGS • AUDIT REPORT</div>
+      </div>
+    </div>
+
+    <!-- BOTTOM PIPELINE BAR -->
+    <div class="bottom-pipeline">
+      <div class="pipe-step"><span class="pipe-dot bg-blue"></span><span>CAPTURE URL</span></div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step"><span class="pipe-dot bg-teal"></span><span>EXTRACT FEATURES</span></div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step"><span class="pipe-dot bg-purple"></span><span>AI ANALYZE</span></div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step"><span class="pipe-dot bg-green"></span><span>LOG TELEMETRY</span></div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step"><span class="pipe-dot bg-purple"></span><span>SCORE RISK</span></div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step"><span class="pipe-dot bg-blue"></span><span>WARN / ALERT</span></div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step"><span class="pipe-dot bg-red"></span><span>BLOCK THREAT</span></div>
+    </div>
+  </div>
+</body>
+</html>

@@ -373,6 +373,24 @@ def get_scan_history(
         })
     return {"history": items}
 
+@app.post("/api/history/clear")
+def clear_scan_history():
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+    cursor.execute("DELETE FROM scan_history")
+    conn.commit()
+    conn.close()
+    return {"status": "cleared"}
+
+@app.delete("/api/history/{item_id}")
+def delete_history_item(item_id: int):
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+    cursor.execute("DELETE FROM scan_history WHERE id = ?", (item_id,))
+    conn.commit()
+    conn.close()
+    return {"status": "deleted", "id": item_id}
+
 @app.get("/fake-bank-login-verify-password", response_class=HTMLResponse)
 @app.get("/unblocked-site-view", response_class=HTMLResponse)
 def demo_unblocked_site_page(url: Optional[str] = Query(None)):

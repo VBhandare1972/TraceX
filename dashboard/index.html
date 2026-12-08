@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TraceX | Enterprise AI Cybersecurity Dashboard</title>
+  <title>TraceX Security Center | AI Web Threat Protection</title>
   <style>
     :root {
-      --bg-app: #f1f5f9;
+      --bg-app: #f8fafc;
       --bg-surface: #ffffff;
-      --bg-subtle: #f8fafc;
+      --bg-subtle: #f1f5f9;
       --border-light: #e2e8f0;
       --border-med: #cbd5e1;
       --text-main: #0f172a;
@@ -17,25 +17,31 @@
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
       --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
       --safe: #16a34a;
-      --safe-soft: #dcfce7;
+      --safe-soft: #f0fdf4;
       --safe-border: #bbf7d0;
       --warn: #d97706;
-      --warn-soft: #fef3c7;
+      --warn-soft: #fffbeb;
       --warn-border: #fde68a;
       --danger: #dc2626;
-      --danger-soft: #fee2e2;
+      --danger-soft: #fef2f2;
       --danger-border: #fecaca;
       --radius-lg: 14px;
       --radius-md: 10px;
-      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
-      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.05), 0 2px 4px rgba(15, 23, 42, 0.03);
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
     }
 
     body {
@@ -45,11 +51,12 @@
       line-height: 1.5;
       display: flex;
       min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* SIDEBAR NAVIGATION */
+    /* SIDEBAR */
     .sidebar {
-      width: 260px;
+      width: 248px;
       background: var(--bg-surface);
       border-right: 1px solid var(--border-light);
       display: flex;
@@ -62,7 +69,7 @@
     }
 
     .sidebar-brand {
-      padding: 20px 22px;
+      padding: 18px 20px;
       border-bottom: 1px solid var(--border-light);
       display: flex;
       align-items: center;
@@ -73,20 +80,21 @@
       width: 38px;
       height: 38px;
       border-radius: 10px;
-      background: linear-gradient(135deg, #2563eb, #1e40af);
+      background: linear-gradient(135deg, #0f172a 0%, #2563eb 100%);
       color: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.22);
       flex-shrink: 0;
     }
 
     .brand-name {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 800;
       color: var(--text-main);
       letter-spacing: -0.3px;
+      display: block;
     }
 
     .brand-tag {
@@ -97,7 +105,7 @@
     }
 
     .nav-menu {
-      padding: 18px 14px;
+      padding: 16px 12px;
       display: flex;
       flex-direction: column;
       gap: 4px;
@@ -105,18 +113,18 @@
     }
 
     .nav-section-label {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       text-transform: uppercase;
       color: var(--text-muted);
       padding: 8px 12px 6px;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.7px;
     }
 
     .nav-link {
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 10px;
       padding: 10px 12px;
       border-radius: 9px;
       font-size: 13.5px;
@@ -129,7 +137,7 @@
 
     .nav-link:hover {
       background: var(--bg-subtle);
-      color: var(--primary);
+      color: var(--text-main);
     }
 
     .nav-link.active {
@@ -139,19 +147,18 @@
     }
 
     .sidebar-footer {
-      padding: 16px 18px;
+      padding: 14px;
       border-top: 1px solid var(--border-light);
-      background: var(--bg-subtle);
     }
 
-    .protection-card {
-      background: #ffffff;
+    .shield-status-box {
+      background: var(--safe-soft);
       border: 1px solid var(--safe-border);
       border-radius: 10px;
       padding: 12px;
     }
 
-    .prot-header {
+    .shield-status-top {
       display: flex;
       align-items: center;
       gap: 8px;
@@ -161,30 +168,31 @@
       margin-bottom: 4px;
     }
 
-    .status-dot {
+    .pulse-dot {
       width: 8px;
       height: 8px;
       background: var(--safe);
       border-radius: 50%;
-      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22);
+      flex-shrink: 0;
     }
 
-    .prot-desc {
+    .shield-status-sub {
       font-size: 11.5px;
-      color: var(--text-muted);
+      color: var(--text-secondary);
       line-height: 1.4;
     }
 
-    /* MAIN CONTENT WRAPPER */
+    /* MAIN WRAPPER */
     .main-wrapper {
       flex: 1;
-      margin-left: 260px;
+      margin-left: 248px;
       display: flex;
       flex-direction: column;
       min-width: 0;
     }
 
-    @media (max-width: 980px) {
+    @media (max-width: 960px) {
       .sidebar {
         display: none;
       }
@@ -195,12 +203,15 @@
 
     /* TOPBAR */
     .topbar {
-      background: var(--bg-surface);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border-light);
-      padding: 14px 30px;
+      padding: 14px 28px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
       position: sticky;
       top: 0;
       z-index: 40;
@@ -210,6 +221,7 @@
       font-size: 18px;
       font-weight: 800;
       color: var(--text-main);
+      letter-spacing: -0.3px;
     }
 
     .topbar-left p {
@@ -220,26 +232,42 @@
     .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .avg-risk-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
     }
 
     .btn {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 8px 14px;
+      gap: 6px;
+      padding: 8px 13px;
       border-radius: 8px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.15s ease;
       border: 1px solid var(--border-med);
       background: var(--bg-surface);
       color: var(--text-secondary);
+      font-family: inherit;
     }
 
     .btn:hover {
       background: var(--bg-subtle);
+      color: var(--text-main);
       border-color: #94a3b8;
     }
 
@@ -251,27 +279,47 @@
 
     .btn-primary:hover {
       background: var(--primary-hover);
+      color: #ffffff;
+      border-color: var(--primary-hover);
     }
 
-    /* CONTENT AREA */
+    .btn-danger-soft {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    .btn-danger-soft:hover {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
+    /* MAIN CONTENT */
     .content {
-      padding: 26px 30px 48px;
-      max-width: 1400px;
+      padding: 24px 28px 48px;
+      max-width: 1360px;
       width: 100%;
       margin: 0 auto;
     }
 
-    /* KPI ROW */
+    /* 4 BALANCED KPI CARDS */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 16px;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
 
-    @media (max-width: 1180px) {
+    @media (max-width: 1100px) {
       .kpi-grid {
         grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
       }
     }
 
@@ -280,17 +328,15 @@
       border: 1px solid var(--border-light);
       border-radius: var(--radius-lg);
       padding: 18px 20px;
-      box-shadow: var(--shadow-sm);
+      box-shadow: var(--shadow-xs);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      position: relative;
-      overflow: hidden;
+      transition: box-shadow 0.15s ease, transform 0.15s ease;
     }
 
-    .kpi-card.danger-highlight {
-      border-color: var(--danger-border);
-      background: linear-gradient(180deg, #fff5f5 0%, #ffffff 55%);
+    .kpi-card:hover {
+      box-shadow: var(--shadow-sm);
     }
 
     .kpi-top {
@@ -304,8 +350,7 @@
       font-size: 12px;
       font-weight: 700;
       color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.2px;
     }
 
     .kpi-icon {
@@ -325,8 +370,10 @@
     .kpi-number {
       font-size: 30px;
       font-weight: 800;
-      letter-spacing: -0.5px;
-      margin-bottom: 6px;
+      letter-spacing: -0.6px;
+      color: var(--text-main);
+      line-height: 1.1;
+      margin-bottom: 8px;
     }
 
     .num-green { color: var(--safe); }
@@ -339,10 +386,11 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      font-weight: 500;
     }
 
     .mini-progress {
-      height: 5px;
+      height: 4px;
       background: #e2e8f0;
       border-radius: 999px;
       overflow: hidden;
@@ -352,22 +400,22 @@
     .mini-progress-bar {
       height: 100%;
       border-radius: 999px;
-      transition: width 0.4s ease;
+      transition: width 0.35s ease;
     }
 
-    /* LIVE URL SCANNER & SIMULATOR */
+    /* CARDS */
     .card {
       background: var(--bg-surface);
       border: 1px solid var(--border-light);
       border-radius: var(--radius-lg);
       padding: 22px 24px;
-      box-shadow: var(--shadow-sm);
-      margin-bottom: 24px;
+      box-shadow: var(--shadow-xs);
+      margin-bottom: 22px;
     }
 
     .card-header {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 12px;
@@ -377,21 +425,29 @@
     .card-title {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 16px;
+      gap: 9px;
+      font-size: 15.5px;
       font-weight: 800;
       color: var(--text-main);
+      letter-spacing: -0.2px;
     }
 
     .card-subtitle {
       font-size: 12.5px;
       color: var(--text-muted);
-      font-weight: 500;
+      margin-top: 2px;
     }
 
+    /* SCANNER */
     .scanner-bar {
       display: flex;
       gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .scanner-bar {
+        flex-direction: column;
+      }
     }
 
     .scanner-input-wrap {
@@ -409,32 +465,35 @@
 
     .scanner-input {
       width: 100%;
-      padding: 12px 16px 12px 42px;
-      font-size: 14px;
+      padding: 11px 16px 11px 42px;
+      font-size: 13.5px;
       border: 1.5px solid var(--border-med);
       border-radius: var(--radius-md);
       outline: none;
-      transition: border-color 0.15s;
+      transition: all 0.15s ease;
       font-family: inherit;
+      background: #ffffff;
     }
 
     .scanner-input:focus {
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
 
     .scanner-submit {
       background: var(--primary);
       color: #ffffff;
       border: none;
-      padding: 0 24px;
+      padding: 11px 22px;
       border-radius: var(--radius-md);
       font-weight: 700;
-      font-size: 14px;
+      font-size: 13.5px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      justify-content: center;
+      gap: 7px;
+      transition: background 0.15s ease;
     }
 
     .scanner-submit:hover {
@@ -459,20 +518,22 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 12px;
-      background: var(--bg-subtle);
+      padding: 5px 11px;
+      background: var(--bg-app);
       border: 1px solid var(--border-light);
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
       color: var(--text-secondary);
       cursor: pointer;
-      transition: all 0.15s;
+      transition: all 0.15s ease;
+      font-family: inherit;
     }
 
     .sample-chip:hover {
-      background: #e2e8f0;
+      background: var(--bg-subtle);
       border-color: var(--border-med);
+      color: var(--text-main);
     }
 
     .chip-dot {
@@ -481,12 +542,12 @@
       border-radius: 50%;
     }
 
-    /* LIVE SCAN RESULT INSPECTOR */
+    /* LIVE SCAN INSPECTOR */
     .scan-inspector {
-      margin-top: 20px;
+      margin-top: 18px;
       border-radius: 12px;
-      padding: 20px;
-      border: 2px solid var(--border-light);
+      padding: 18px 20px;
+      border: 1.5px solid var(--border-light);
       display: none;
     }
 
@@ -495,33 +556,37 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 14px;
-      padding-bottom: 16px;
+      gap: 12px;
+      padding-bottom: 14px;
       border-bottom: 1px solid rgba(15, 23, 42, 0.08);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
+    }
+
+    .inspector-reasons-box {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
     }
 
     .inspector-reasons-red {
-      background: #ffffff;
-      border: 1.5px solid var(--danger);
-      border-left: 5px solid var(--danger);
-      border-radius: 10px;
-      padding: 14px 16px;
-      margin-bottom: 16px;
+      border: 1px solid var(--danger-border);
+      border-left: 4px solid var(--danger);
+    }
+
+    .inspector-reasons-warn {
+      border: 1px solid var(--warn-border);
+      border-left: 4px solid var(--warn);
     }
 
     .inspector-reasons-safe {
-      background: #ffffff;
-      border: 1.5px solid var(--safe);
-      border-left: 5px solid var(--safe);
-      border-radius: 10px;
-      padding: 14px 16px;
-      margin-bottom: 16px;
+      border: 1px solid var(--safe-border);
+      border-left: 4px solid var(--safe);
     }
 
     .signals-12-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
       gap: 10px;
     }
 
@@ -533,10 +598,11 @@
     }
 
     .sig-box-label {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       color: var(--text-muted);
       text-transform: uppercase;
+      letter-spacing: 0.3px;
       display: block;
       margin-bottom: 2px;
     }
@@ -545,121 +611,11 @@
       font-size: 13px;
       font-weight: 700;
       color: var(--text-main);
+      word-break: break-word;
     }
 
-    /* ANALYTICS 2-COLUMN GRID */
-    .analytics-grid {
-      display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 20px;
-      margin-bottom: 24px;
-    }
-
-    @media (max-width: 1024px) {
-      .analytics-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .threat-alert-card {
-      background: #fff5f5;
-      border: 1px solid var(--danger-border);
-      border-left: 4px solid var(--danger);
-      border-radius: 10px;
-      padding: 14px 16px;
-      margin-bottom: 10px;
-      transition: transform 0.12s ease;
-    }
-
-    .threat-alert-card:last-child {
-      margin-bottom: 0;
-    }
-
-    .threat-alert-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-
-    .threat-url-mono {
-      font-family: "Consolas", monospace;
-      font-size: 13.5px;
-      font-weight: 800;
-      color: var(--text-main);
-      word-break: break-all;
-    }
-
-    .why-blocked-red-text {
-      color: var(--danger);
-      font-size: 13px;
-      font-weight: 700;
-      display: flex;
-      align-items: flex-start;
-      gap: 6px;
-    }
-
-    /* DISTRIBUTION BAR & CATEGORIES */
-    .dist-bar-wrap {
-      margin-bottom: 20px;
-      padding-bottom: 18px;
-      border-bottom: 1px solid var(--border-light);
-    }
-
-    .stacked-bar {
-      height: 14px;
-      border-radius: 999px;
-      background: #e2e8f0;
-      display: flex;
-      overflow: hidden;
-      margin: 10px 0;
-    }
-
-    .bar-seg-safe { background: var(--safe); }
-    .bar-seg-warn { background: var(--warn); }
-    .bar-seg-danger { background: var(--danger); }
-
-    .dist-legend {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-secondary);
-    }
-
-    .cat-item {
-      margin-bottom: 14px;
-    }
-
-    .cat-item:last-child {
-      margin-bottom: 0;
-    }
-
-    .cat-head {
-      display: flex;
-      justify-content: space-between;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 5px;
-    }
-
-    .cat-track {
-      height: 8px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-light);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .cat-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #dc2626, #f97316);
-      border-radius: 999px;
-    }
-
-    /* TABLE CONTROLS & AUDIT LOG */
-    .table-controls {
+    /* TABLE CONTROLS & CLEAN AUDIT TABLE */
+    .table-toolbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -668,31 +624,66 @@
       margin-bottom: 16px;
     }
 
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     .filter-pills {
       display: flex;
-      gap: 6px;
+      gap: 4px;
       background: var(--bg-subtle);
       padding: 4px;
       border-radius: 10px;
       border: 1px solid var(--border-light);
+      flex-wrap: wrap;
     }
 
     .filter-btn {
-      padding: 7px 14px;
+      padding: 6px 12px;
       border-radius: 7px;
       border: none;
       background: transparent;
       font-size: 12.5px;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--text-muted);
       cursor: pointer;
-      transition: all 0.15s;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .filter-btn:hover {
+      color: var(--text-main);
     }
 
     .filter-btn.active {
       background: var(--bg-surface);
       color: var(--text-main);
-      box-shadow: var(--shadow-sm);
+      font-weight: 700;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .dedup-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border-med);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .dedup-toggle.on {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
     }
 
     .table-search {
@@ -700,18 +691,22 @@
       border: 1px solid var(--border-med);
       border-radius: 8px;
       font-size: 13px;
-      width: 260px;
+      width: 250px;
       outline: none;
+      font-family: inherit;
+      background: #ffffff;
     }
 
     .table-search:focus {
       border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
     }
 
     .table-container {
       overflow-x: auto;
       border: 1px solid var(--border-light);
       border-radius: 12px;
+      background: #ffffff;
     }
 
     table {
@@ -721,20 +716,21 @@
     }
 
     th {
-      background: var(--bg-subtle);
+      background: var(--bg-app);
       color: var(--text-muted);
-      font-size: 11.5px;
-      font-weight: 800;
+      font-size: 11px;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.5px;
-      padding: 13px 16px;
+      padding: 12px 16px;
       border-bottom: 1px solid var(--border-light);
+      white-space: nowrap;
     }
 
     td {
-      padding: 14px 16px;
+      padding: 13px 16px;
       border-bottom: 1px solid #f1f5f9;
-      font-size: 13.5px;
+      font-size: 13px;
       vertical-align: middle;
     }
 
@@ -746,14 +742,38 @@
       background: #f8fafc;
     }
 
+    .site-host {
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+
+    .site-url-sub {
+      font-family: "Consolas", monospace;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      max-width: 290px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .site-meta-line {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
     .badge {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 800;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
     }
 
     .badge-DANGEROUS {
@@ -774,56 +794,16 @@
       border: 1px solid var(--safe-border);
     }
 
-    .action-tag {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-    }
-
-    .action-BLOCKED {
-      background: var(--danger);
-      color: #ffffff;
-    }
-
-    .action-WARNED {
-      background: var(--warn);
-      color: #ffffff;
-    }
-
-    .action-ALLOWED {
-      background: #e2e8f0;
-      color: var(--text-secondary);
-    }
-
-    .action-UNBLOCKED {
-      background: #fef3c7;
-      color: #b45309;
-      border: 1px solid #f59e0b;
-    }
-
-    .reason-cell-red {
-      color: var(--danger);
-      font-weight: 700;
-      line-height: 1.4;
-    }
-
-    .reason-cell-safe {
-      color: var(--safe);
-      font-weight: 600;
-    }
-
     .risk-cell-wrap {
       display: flex;
       align-items: center;
       gap: 8px;
+      margin-top: 5px;
     }
 
     .risk-mini-bar {
-      width: 48px;
-      height: 6px;
+      width: 54px;
+      height: 5px;
       background: #e2e8f0;
       border-radius: 999px;
       overflow: hidden;
@@ -834,61 +814,245 @@
       border-radius: 999px;
     }
 
-    .btn-inspect {
-      padding: 5px 10px;
-      font-size: 12px;
-      font-weight: 700;
+    .finding-text {
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      max-width: 310px;
+      line-height: 1.4;
+    }
+
+    .finding-danger {
+      color: #991b1b;
+      font-weight: 600;
+    }
+
+    .more-pill {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-light);
+    }
+
+    .more-pill:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary-border);
+    }
+
+    .action-tag {
+      display: inline-block;
+      padding: 3px 9px;
       border-radius: 6px;
-      border: 1px solid var(--border-med);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .action-BLOCKED { background: var(--danger); color: #ffffff; }
+    .action-WARNED { background: var(--warn); color: #ffffff; }
+    .action-ALLOWED { background: var(--safe-soft); color: var(--safe); border: 1px solid var(--safe-border); }
+    .action-UNBLOCKED { background: var(--warn-soft); color: #b45309; border: 1px solid var(--warn-border); }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .btn-unblock {
+      background: #ffffff;
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+    }
+
+    .btn-unblock:hover {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-block {
       background: #ffffff;
       color: var(--text-secondary);
-      cursor: pointer;
+      border: 1px solid var(--border-med);
+    }
+
+    .btn-block:hover {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .btn-inspect {
+      background: var(--bg-app);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-light);
     }
 
     .btn-inspect:hover {
       background: var(--primary-soft);
       color: var(--primary);
-      border-color: var(--primary);
+      border-color: var(--primary-border);
     }
 
-    .btn-toggle-unblock {
-      padding: 5px 10px;
-      font-size: 12px;
-      font-weight: 700;
+    .btn-icon-del {
+      padding: 5px 7px;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid transparent;
       border-radius: 6px;
-      border: 1px solid #fca5a5;
-      background: #fef2f2;
-      color: #dc2626;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    .btn-toggle-unblock:hover {
-      background: #dc2626;
-      color: #ffffff;
+    .btn-icon-del:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger-border);
     }
 
-    .btn-toggle-block {
-      padding: 5px 10px;
-      font-size: 12px;
+    .table-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* ANALYTICS 2-COLUMN GRID */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 1024px) {
+      .analytics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .threat-item-card {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-left: 3.5px solid var(--danger);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .threat-item-card:hover {
+      border-color: var(--danger-border);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .threat-item-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .threat-item-host {
       font-weight: 700;
-      border-radius: 6px;
-      border: 1px solid #cbd5e1;
-      background: #0f172a;
-      color: #ffffff;
-      cursor: pointer;
+      font-size: 13.5px;
+      color: var(--text-main);
     }
 
-    .btn-toggle-block:hover {
-      background: #dc2626;
-      border-color: #dc2626;
+    .threat-item-reason {
+      font-size: 12px;
+      color: #b91c1c;
+      font-weight: 500;
+      margin-top: 2px;
     }
 
-    /* MODAL FOR 12-SIGNAL INSPECTION */
+    .dist-bar-wrap {
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .stacked-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      display: flex;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .bar-seg-safe { background: var(--safe); }
+    .bar-seg-warn { background: var(--warn); }
+    .bar-seg-danger { background: var(--danger); }
+
+    .dist-legend {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .cat-item {
+      margin-bottom: 12px;
+    }
+
+    .cat-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .cat-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .cat-track {
+      height: 7px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .cat-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #dc2626, #f97316);
+      border-radius: 999px;
+    }
+
+    /* MODAL */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      backdrop-filter: blur(3px);
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(4px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -899,17 +1063,20 @@
     .modal-card {
       background: #ffffff;
       border-radius: 16px;
-      max-width: 680px;
+      max-width: 700px;
       width: 100%;
-      padding: 26px;
-      box-shadow: 0 25px 50px rgba(15, 23, 42, 0.25);
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px 26px;
+      box-shadow: var(--shadow-md);
       border: 1px solid var(--border-light);
     }
 
     .modal-header {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
+      gap: 12px;
       padding-bottom: 14px;
       border-bottom: 1px solid var(--border-light);
       margin-bottom: 16px;
@@ -921,8 +1088,31 @@
       width: 32px;
       height: 32px;
       border-radius: 8px;
-      font-weight: 800;
+      font-weight: 700;
+      color: var(--text-secondary);
       cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .close-btn:hover {
+      background: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 24px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      z-index: 300;
+      display: none;
     }
   </style>
 </head>
@@ -931,55 +1121,54 @@
   <aside class="sidebar">
     <div class="sidebar-brand">
       <div class="brand-icon">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
           <path d="M9 12l2 2 4-4"/>
         </svg>
       </div>
       <div>
         <span class="brand-name">TraceX Security</span>
-        <span class="brand-tag">AI Web Threat Prevention</span>
+        <span class="brand-tag">AI Threat Protection</span>
       </div>
     </div>
 
     <nav class="nav-menu">
-      <div class="nav-section-label">Security Console</div>
-      <a href="#overview" class="nav-link active">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <div class="nav-section-label">Console</div>
+      <a href="#overview" class="nav-link active" onclick="setActiveNav(this)">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
           <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
         </svg>
-        <span>Dashboard Overview</span>
+        <span>Overview</span>
       </a>
-      <a href="#scanner" class="nav-link">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <a href="#scanner" class="nav-link" onclick="setActiveNav(this)">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
         </svg>
-        <span>Live AI URL Scanner</span>
+        <span>URL Scanner</span>
       </a>
-      <a href="#threats" class="nav-link">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
-          <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+      <a href="#history" class="nav-link" onclick="setActiveNav(this)">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
         </svg>
-        <span>Recent Threats & Analytics</span>
+        <span>Website Activity Log</span>
       </a>
-      <a href="#history" class="nav-link">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+      <a href="#threats" class="nav-link" onclick="setActiveNav(this)">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
         </svg>
-        <span>Blocked URL History</span>
+        <span>Threat Analytics</span>
       </a>
     </nav>
 
     <div class="sidebar-footer">
-      <div class="protection-card">
-        <div class="prot-header">
-          <span class="status-dot"></span>
+      <div class="shield-status-box">
+        <div class="shield-status-top">
+          <span class="pulse-dot"></span>
           <span>Real-Time Shield Active</span>
         </div>
-        <div class="prot-desc">
-          Detect → Decide → Prevent mode enabled. Pre-navigation interception &lt;35ms.
+        <div class="shield-status-sub">
+          Random Forest ML (150 trees) + 12-signal pre-load protection running.
         </div>
       </div>
     </div>
@@ -990,38 +1179,50 @@
     <!-- TOP HEADER -->
     <header class="topbar" id="overview">
       <div class="topbar-left">
-        <h1>Cybersecurity Threat Intelligence & Prevention Center</h1>
-        <p>Real-Time Random Forest ML Classification + 12-Signal Pre-Navigation Website Blocking</p>
+        <h1>TraceX Security Center</h1>
+        <p>Monitor scanned websites, inspect blocked threats, and manage allow/block rules</p>
       </div>
       <div class="topbar-actions">
+        <span class="avg-risk-pill">
+          <span>Avg Risk:</span>
+          <strong id="kpiAvgRisk">0%</strong>
+        </span>
         <button class="btn" onclick="exportCsvReport()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
             <polyline points="7 10 12 15 17 10"/>
             <line x1="12" y1="15" x2="12" y2="3"/>
           </svg>
-          <span>Export Audit CSV</span>
+          <span>Export CSV</span>
         </button>
-        <button class="btn btn-primary" onclick="refreshDashboard()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <button class="btn btn-danger-soft" id="clearHistoryBtn" onclick="confirmClearHistory()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
+            <path d="M10 11v6"/><path d="M14 11v6"/>
+          </svg>
+          <span>Clear History</span>
+        </button>
+        <button class="btn btn-primary" onclick="refreshDashboard(true)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="23 4 23 10 17 10"/>
             <polyline points="1 20 1 14 7 14"/>
             <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
           </svg>
-          <span>Sync Live Data</span>
+          <span>Refresh</span>
         </button>
       </div>
     </header>
 
     <main class="content">
-      <!-- KPI METRIC CARDS -->
+      <!-- 4 BALANCED KPI CARDS -->
       <section class="kpi-grid">
         <div class="kpi-card">
           <div>
             <div class="kpi-top">
-              <span class="kpi-title">Total Websites Scanned</span>
+              <span class="kpi-title">Websites Scanned</span>
               <div class="kpi-icon icon-blue">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                   <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/>
                   <path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/>
                 </svg>
@@ -1030,7 +1231,7 @@
             <div class="kpi-number" id="kpiTotal">0</div>
           </div>
           <div>
-            <div class="kpi-sub"><span>Monitored Navigations</span><span>100%</span></div>
+            <div class="kpi-sub"><span>Total inspected events</span><span>Live</span></div>
             <div class="mini-progress"><div class="mini-progress-bar" style="width:100%;background:var(--primary);"></div></div>
           </div>
         </div>
@@ -1038,9 +1239,9 @@
         <div class="kpi-card">
           <div>
             <div class="kpi-top">
-              <span class="kpi-title">Safe Websites</span>
+              <span class="kpi-title">Safe Sites</span>
               <div class="kpi-icon icon-green">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                   <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
                 </svg>
               </div>
@@ -1048,7 +1249,7 @@
             <div class="kpi-number num-green" id="kpiSafe">0</div>
           </div>
           <div>
-            <div class="kpi-sub"><span>Allowed Access</span><span id="kpiSafePct">0%</span></div>
+            <div class="kpi-sub"><span>Allowed normally</span><span id="kpiSafePct">0%</span></div>
             <div class="mini-progress"><div id="barSafe" class="mini-progress-bar" style="width:0%;background:var(--safe);"></div></div>
           </div>
         </div>
@@ -1056,9 +1257,9 @@
         <div class="kpi-card">
           <div>
             <div class="kpi-top">
-              <span class="kpi-title">Suspicious Websites</span>
+              <span class="kpi-title">Warnings Issued</span>
               <div class="kpi-icon icon-amber">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                   <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
                 </svg>
               </div>
@@ -1066,77 +1267,49 @@
             <div class="kpi-number num-amber" id="kpiSuspicious">0</div>
           </div>
           <div>
-            <div class="kpi-sub"><span>Warning Issued</span><span id="kpiWarnPct">0%</span></div>
+            <div class="kpi-sub"><span>Suspicious flags</span><span id="kpiWarnPct">0%</span></div>
             <div class="mini-progress"><div id="barWarn" class="mini-progress-bar" style="width:0%;background:var(--warn);"></div></div>
-          </div>
-        </div>
-
-        <div class="kpi-card danger-highlight">
-          <div>
-            <div class="kpi-top">
-              <span class="kpi-title">Dangerous Blocked</span>
-              <div class="kpi-icon icon-red">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                  <circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
-                </svg>
-              </div>
-            </div>
-            <div class="kpi-number num-red" id="kpiBlocked">0</div>
-          </div>
-          <div>
-            <div class="kpi-sub"><span>Automatically Prevented</span><span id="kpiBlockedPct">0%</span></div>
-            <div class="mini-progress"><div id="barBlocked" class="mini-progress-bar" style="width:0%;background:var(--danger);"></div></div>
           </div>
         </div>
 
         <div class="kpi-card">
           <div>
             <div class="kpi-top">
-              <span class="kpi-title">Average Risk Score</span>
-              <div class="kpi-icon icon-blue">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+              <span class="kpi-title">Threats Blocked</span>
+              <div class="kpi-icon icon-red">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/>
                 </svg>
               </div>
             </div>
-            <div class="kpi-number" id="kpiAvgRisk">0%</div>
+            <div class="kpi-number num-red" id="kpiBlocked">0</div>
           </div>
           <div>
-            <div class="kpi-sub"><span>Global Risk Index</span><span>AI Model</span></div>
-            <div class="mini-progress"><div id="barAvgRisk" class="mini-progress-bar" style="width:0%;background:#6366f1;"></div></div>
+            <div class="kpi-sub"><span>Prevented pre-load</span><span id="kpiBlockedPct">0%</span></div>
+            <div class="mini-progress"><div id="barBlocked" class="mini-progress-bar" style="width:0%;background:var(--danger);"></div></div>
           </div>
         </div>
       </section>
 
-      <!-- INTERACTIVE LIVE URL SCANNER -->
+      <!-- LIVE URL SCANNER -->
       <section class="card" id="scanner">
         <div class="card-header">
           <div>
             <div class="card-title">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.3">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.3">
                 <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
               </svg>
-              <span>Interactive AI Security Scanner (Test Any Website URL)</span>
+              <span>Check Website Safety</span>
             </div>
             <div class="card-subtitle">
-              Test how TraceX evaluates any website across all 12 security features and Random Forest ML before loading.
+              Enter any link to analyze its Random Forest ML risk score, duplicate brand match, and 12 security signals.
             </div>
           </div>
-          <a
-            href="/fake-bank-login-verify-password"
-            target="_blank"
-            style="background:#dc2626;color:#ffffff;text-decoration:none;padding:9px 15px;border-radius:8px;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;"
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-              <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
-            </svg>
-            <span>Test Live Unsafe Site (1st Auto-Block → Then Unblock)</span>
-          </a>
         </div>
 
         <div class="scanner-bar">
           <div class="scanner-input-wrap">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/>
               <path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/>
             </svg>
@@ -1144,57 +1317,117 @@
               type="text"
               id="scanInput"
               class="scanner-input"
-              placeholder="Paste or type any URL (e.g., http://paypal-security-verify-account.top/login)..."
+              placeholder="Paste a URL to scan (e.g., https://www.google.com or http://paypa1-secure-login.tk)"
             />
           </div>
           <button class="scanner-submit" onclick="runLiveScan()">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
               <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
             </svg>
-            <span>Analyze URL Now</span>
+            <span>Analyze URL</span>
           </button>
         </div>
 
         <div class="sample-chips">
-          <span class="chip-label">One-Click Test Presets:</span>
+          <span class="chip-label">Quick Test:</span>
           <button class="sample-chip" onclick="fillAndScan('https://www.google.com')">
             <span class="chip-dot" style="background:var(--safe)"></span>
-            <span>Safe: google.com</span>
-          </button>
-          <button class="sample-chip" onclick="fillAndScan('https://www.wikipedia.org')">
-            <span class="chip-dot" style="background:var(--safe)"></span>
-            <span>Safe: wikipedia.org</span>
+            <span>Safe (google.com)</span>
           </button>
           <button class="sample-chip" onclick="fillAndScan('http://legacy-portal.internal-company-site.org/login')">
             <span class="chip-dot" style="background:var(--warn)"></span>
-            <span>Suspicious: Unsecured HTTP</span>
+            <span>Suspicious (Unencrypted HTTP)</span>
           </button>
-          <button class="sample-chip" onclick="fillAndScan('http://paypal-security-verify-account.top/login')">
+          <button class="sample-chip" onclick="fillAndScan('http://paypa1-secure-login-verify.tk/signin')">
             <span class="chip-dot" style="background:var(--danger)"></span>
-            <span>Dangerous: PayPal Phishing</span>
+            <span>Duplicate (Fake PayPal)</span>
           </button>
-          <button class="sample-chip" onclick="fillAndScan('http://192.168.1.10/banking/sbi-password-reward.php')">
+          <button class="sample-chip" onclick="fillAndScan('http://45.33.32.156/free-crypto-wallet-login-verify-bonus.ml/steal.php')">
             <span class="chip-dot" style="background:var(--danger)"></span>
-            <span>Dangerous: IP Banking Scam</span>
+            <span>Dangerous (IP Threat)</span>
           </button>
         </div>
 
         <div id="liveScanInspector" class="scan-inspector"></div>
       </section>
 
-      <!-- MIDDLE ROW: RECENT THREATS & THREAT CATEGORIES -->
+      <!-- WEBSITE ACTIVITY & CONTROLS TABLE -->
+      <section class="card" id="history">
+        <div class="card-header">
+          <div>
+            <div class="card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.2">
+                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/>
+              </svg>
+              <span>Website Security Activity &amp; Access Control</span>
+            </div>
+            <div class="card-subtitle">
+              Shows each website's latest verdict, primary finding, and Block / Unblock control
+            </div>
+          </div>
+        </div>
+
+        <div class="table-toolbar">
+          <div class="toolbar-left">
+            <div class="filter-pills">
+              <button id="filterALL" class="filter-btn active" onclick="setTableFilter('ALL')">All Sites</button>
+              <button id="filterDANGEROUS" class="filter-btn" onclick="setTableFilter('DANGEROUS')">Blocked / Unsafe</button>
+              <button id="filterSUSPICIOUS" class="filter-btn" onclick="setTableFilter('SUSPICIOUS')">Suspicious</button>
+              <button id="filterSAFE" class="filter-btn" onclick="setTableFilter('SAFE')">Safe</button>
+            </div>
+            <button id="dedupToggleBtn" class="dedup-toggle on" onclick="toggleDedupMode()" title="Group repeated visits into one row per website">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+              <span id="dedupLabel">Unique Websites Only</span>
+            </button>
+          </div>
+
+          <input
+            type="text"
+            id="searchInput"
+            class="table-search"
+            placeholder="Search domain, status, or reason..."
+            oninput="renderFilteredTable()"
+          />
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Website</th>
+                <th>Verdict &amp; Risk</th>
+                <th>Primary Security Finding</th>
+                <th>Access State</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="table-footer">
+          <span id="tableCountInfo">Showing 0 websites</span>
+          <button id="showMoreBtn" class="btn btn-sm" style="display:none;" onclick="showMoreRows()">
+            Show More Websites
+          </button>
+        </div>
+      </section>
+
+      <!-- BOTTOM ANALYTICS ROW -->
       <section class="analytics-grid" id="threats">
         <div class="card" style="margin-bottom:0;">
           <div class="card-header">
             <div>
               <div class="card-title">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.3">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2">
                   <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
                   <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
                 </svg>
-                <span>Recent Threats Automatically Blocked</span>
+                <span>Latest Blocked Threats</span>
               </div>
-              <div class="card-subtitle">Showing specific security reasons in red for each intercepted dangerous website</div>
+              <div class="card-subtitle">Most recent unique dangerous websites intercepted</div>
             </div>
           </div>
           <div id="recentThreatsContainer"></div>
@@ -1204,112 +1437,91 @@
           <div class="card-header">
             <div>
               <div class="card-title">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.3">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2">
                   <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
                 </svg>
-                <span>Traffic Breakdown & Threat Categories</span>
+                <span>Traffic Breakdown &amp; Attack Vectors</span>
               </div>
-              <div class="card-subtitle">Classification ratio & primary attack vectors</div>
+              <div class="card-subtitle">Classification ratio across all scans</div>
             </div>
           </div>
 
           <div class="dist-bar-wrap">
-            <div style="font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;">
-              Security Classification Distribution
+            <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.4px;">
+              Security Classification Split
             </div>
             <div class="stacked-bar">
-              <div id="distSafeBar" class="bar-seg-safe" style="width:50%"></div>
-              <div id="distWarnBar" class="bar-seg-warn" style="width:10%"></div>
-              <div id="distDangerBar" class="bar-seg-danger" style="width:40%"></div>
+              <div id="distSafeBar" class="bar-seg-safe" style="width:0%"></div>
+              <div id="distWarnBar" class="bar-seg-warn" style="width:0%"></div>
+              <div id="distDangerBar" class="bar-seg-danger" style="width:0%"></div>
             </div>
             <div class="dist-legend">
               <span id="legendSafe">Safe: 0%</span>
               <span id="legendWarn">Suspicious: 0%</span>
-              <span id="legendDanger">Dangerous: 0%</span>
+              <span id="legendDanger">Blocked: 0%</span>
             </div>
           </div>
 
           <div id="categoriesContainer"></div>
         </div>
       </section>
-
-      <!-- BLOCKED URL HISTORY & FULL SECURITY AUDIT LOG -->
-      <section class="card" id="history">
-        <div class="card-header">
-          <div>
-            <div class="card-title">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.3">
-                <circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
-              </svg>
-              <span>Blocked URL History &amp; Block / Unblock Control</span>
-            </div>
-            <div class="card-subtitle">
-              See whether each website is currently BLOCKED or UNBLOCKED, view red block reasons, and toggle Block / Unblock
-            </div>
-          </div>
-        </div>
-
-        <div class="table-controls">
-          <div class="filter-pills">
-            <button id="filterDANGEROUS" class="filter-btn active" onclick="setTableFilter('DANGEROUS')">
-              Blocked Websites (DANGEROUS)
-            </button>
-            <button id="filterSUSPICIOUS" class="filter-btn" onclick="setTableFilter('SUSPICIOUS')">
-              Suspicious (WARNED)
-            </button>
-            <button id="filterSAFE" class="filter-btn" onclick="setTableFilter('SAFE')">
-              Safe (ALLOWED)
-            </button>
-            <button id="filterALL" class="filter-btn" onclick="setTableFilter('ALL')">
-              All Scanned Websites
-            </button>
-          </div>
-
-          <input
-            type="text"
-            id="searchInput"
-            class="table-search"
-            placeholder="Search URL, category, or reason..."
-            oninput="renderFilteredTable()"
-          />
-        </div>
-
-        <div class="table-container">
-          <table>
-            <thead>
-              <tr>
-                <th>URL</th>
-                <th>Status</th>
-                <th>Risk</th>
-                <th>Reason (Why Blocked / Flagged)</th>
-                <th>Current State</th>
-                <th>User Control (Block / Unblock)</th>
-              </tr>
-            </thead>
-            <tbody id="historyTableBody"></tbody>
-          </table>
-        </div>
-      </section>
     </main>
   </div>
 
-  <!-- 12-SIGNAL TECHNICAL DETAILS MODAL -->
+  <!-- 12-SIGNAL DETAILS MODAL -->
   <div id="detailsModal" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
     <div class="modal-card">
       <div class="modal-header">
         <div>
-          <h3 id="modalTitle" style="font-size:17px;font-weight:800;">Website Security Signal Inspection</h3>
-          <p id="modalUrl" style="font-family:monospace;font-size:12.5px;color:var(--text-muted);margin-top:2px;"></p>
+          <h3 id="modalTitle" style="font-size:17px;font-weight:800;color:var(--text-main);">Website Security Inspection</h3>
+          <p id="modalUrl" style="font-family:Consolas,monospace;font-size:12px;color:var(--text-muted);margin-top:3px;word-break:break-all;"></p>
         </div>
-        <button class="close-btn" onclick="closeModal()">✕</button>
+        <button class="close-btn" onclick="closeModal()" aria-label="Close modal">✕</button>
       </div>
       <div id="modalBody"></div>
     </div>
   </div>
 
+  <!-- TOAST -->
+  <div id="toastEl" class="toast"></div>
+
   <script>
-    let activeFilter = "DANGEROUS";
+    let activeFilter = "ALL";
+    let uniqueSitesOnly = true;
+    let visibleLimit = 8;
     let cachedHistory = [];
+    let clearArmed = false;
+    let clearTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("toastEl");
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => {
+        el.style.display = "none";
+      }, 2800);
+    }
+
+    function setActiveNav(el) {
+      document.querySelectorAll(".nav-link").forEach((a) => a.classList.remove("active"));
+      el.classList.add("active");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function displayHost(url, fallbackHost) {
+      try {
+        return new URL(url).hostname || fallbackHost || url;
+      } catch (e) {
+        return fallbackHost || url;
+      }
+    }
 
     async function fetchStats() {
       const res = await fetch("/api/stats");
@@ -1338,9 +1550,7 @@
       document.getElementById("barSafe").style.width = `${safePct}%`;
       document.getElementById("barWarn").style.width = `${warnPct}%`;
       document.getElementById("barBlocked").style.width = `${blockedPct}%`;
-      document.getElementById("barAvgRisk").style.width = `${Math.min(100, avgRisk)}%`;
 
-      // Distribution bar
       document.getElementById("distSafeBar").style.width = `${safePct}%`;
       document.getElementById("distWarnBar").style.width = `${warnPct}%`;
       document.getElementById("distDangerBar").style.width = `${blockedPct}%`;
@@ -1349,21 +1559,21 @@
       document.getElementById("legendWarn").textContent = `Suspicious: ${warnPct}% (${warn})`;
       document.getElementById("legendDanger").textContent = `Dangerous: ${blockedPct}% (${blocked})`;
 
-      // Threat Categories
       const catEl = document.getElementById("categoriesContainer");
       const cats = data.threat_categories || [];
       if (cats.length === 0) {
-        catEl.innerHTML = `<p style="color:var(--text-muted);font-size:13px;">No threat categories detected yet.</p>`;
+        catEl.innerHTML = `<p style="color:var(--text-muted);font-size:13px;">No threat categories recorded yet.</p>`;
       } else {
         const maxCnt = Math.max(...cats.map((c) => c.count), 1);
         catEl.innerHTML = cats
+          .slice(0, 5)
           .map((c) => {
             const widthPct = Math.round((c.count / maxCnt) * 100);
             return `
               <div class="cat-item">
                 <div class="cat-head">
-                  <span>${c.category}</span>
-                  <span style="color:var(--danger)">${c.count} blocked</span>
+                  <span>${escapeHtml(c.category)}</span>
+                  <span style="color:var(--danger)">${c.count}</span>
                 </div>
                 <div class="cat-track">
                   <div class="cat-fill" style="width:${widthPct}%"></div>
@@ -1376,38 +1586,87 @@
     }
 
     async function fetchHistory() {
-      const res = await fetch("/api/history?limit=100");
+      const res = await fetch("/api/history?limit=150");
       const data = await res.json();
       cachedHistory = data.history || [];
 
+      updateFilterCounts();
       renderRecentThreats();
+      renderFilteredTable();
+    }
+
+    function getDeduplicatedList(items) {
+      if (!uniqueSitesOnly) return items;
+      const seen = new Set();
+      const out = [];
+      for (const item of items) {
+        const key = (item.hostname || item.url || "").toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          out.push(item);
+        }
+      }
+      return out;
+    }
+
+    function updateFilterCounts() {
+      const baseList = getDeduplicatedList(cachedHistory);
+      const countAll = baseList.length;
+      const countDanger = baseList.filter((i) => i.status === "DANGEROUS").length;
+      const countWarn = baseList.filter((i) => i.status === "SUSPICIOUS").length;
+      const countSafe = baseList.filter((i) => i.status === "SAFE").length;
+
+      document.getElementById("filterALL").textContent = `All Sites (${countAll})`;
+      document.getElementById("filterDANGEROUS").textContent = `Blocked / Unsafe (${countDanger})`;
+      document.getElementById("filterSUSPICIOUS").textContent = `Suspicious (${countWarn})`;
+      document.getElementById("filterSAFE").textContent = `Safe (${countSafe})`;
+    }
+
+    function toggleDedupMode() {
+      uniqueSitesOnly = !uniqueSitesOnly;
+      visibleLimit = 8;
+      const btn = document.getElementById("dedupToggleBtn");
+      const lbl = document.getElementById("dedupLabel");
+      btn.classList.toggle("on", uniqueSitesOnly);
+      lbl.textContent = uniqueSitesOnly ? "Unique Websites Only" : "Showing All Scan Events";
+      updateFilterCounts();
       renderFilteredTable();
     }
 
     function renderRecentThreats() {
       const container = document.getElementById("recentThreatsContainer");
-      const dangerousItems = cachedHistory.filter((i) => i.status === "DANGEROUS").slice(0, 4);
+      const uniqueDanger = [];
+      const seenHosts = new Set();
+      for (const item of cachedHistory) {
+        if (item.status === "DANGEROUS") {
+          const key = (item.hostname || item.url).toLowerCase();
+          if (!seenHosts.has(key)) {
+            seenHosts.add(key);
+            uniqueDanger.push(item);
+            if (uniqueDanger.length >= 4) break;
+          }
+        }
+      }
 
-      if (dangerousItems.length === 0) {
-        container.innerHTML = `<p style="color:var(--text-muted);font-size:13px;">No dangerous threats recorded yet.</p>`;
+      if (uniqueDanger.length === 0) {
+        container.innerHTML = `<p style="color:var(--text-muted);font-size:13px;">No dangerous threats currently logged. Scan a URL above to test protection.</p>`;
         return;
       }
 
-      container.innerHTML = dangerousItems
+      container.innerHTML = uniqueDanger
         .map((item) => {
-          const reasonsText = (item.reasons || [item.primary_reason]).join(" • ");
+          const host = displayHost(item.url, item.hostname);
+          const primary = item.primary_reason || (item.reasons && item.reasons[0]) || "Threat detected";
           return `
-            <div class="threat-alert-card">
-              <div class="threat-alert-top">
-                <span class="threat-url-mono">${item.url}</span>
-                <span class="action-tag action-${item.action}">${item.action} (${item.risk_score}% RISK)</span>
+            <div class="threat-item-card">
+              <div style="min-width:0;flex:1;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span class="threat-item-host">${escapeHtml(host)}</span>
+                  <span class="action-tag action-${item.action}">${item.action} (${item.risk_score}%)</span>
+                </div>
+                <div class="threat-item-reason">${escapeHtml(primary)}</div>
               </div>
-              <div class="why-blocked-red-text">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5" style="flex-shrink:0;margin-top:2px;">
-                  <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
-                </svg>
-                <span>Why Blocked: ${reasonsText}</span>
-              </div>
+              <button class="btn-sm btn-inspect" onclick="openSignalModal(${item.id})">Inspect</button>
             </div>
           `;
         })
@@ -1416,105 +1675,168 @@
 
     function setTableFilter(filter) {
       activeFilter = filter;
-      ["DANGEROUS", "SUSPICIOUS", "SAFE", "ALL"].forEach((f) => {
+      visibleLimit = 8;
+      ["ALL", "DANGEROUS", "SUSPICIOUS", "SAFE"].forEach((f) => {
         document.getElementById(`filter${f}`).classList.toggle("active", f === filter);
       });
+      renderFilteredTable();
+    }
+
+    function showMoreRows() {
+      visibleLimit += 12;
       renderFilteredTable();
     }
 
     function isSyntheticDemoUrl(url) {
       const lower = (url || "").toLowerCase();
       return (
+        lower.includes(".tk") ||
+        lower.includes(".ml") ||
+        lower.includes(".ga") ||
+        lower.includes(".cf") ||
+        lower.includes(".gq") ||
         lower.includes(".top") ||
         lower.includes(".xyz") ||
         lower.includes(".invalid") ||
-        lower.includes("192.168.1.10") ||
+        lower.includes("192.168.") ||
+        lower.includes("10.0.") ||
+        lower.includes("45.33.32.156") ||
         lower.includes("account-verification-login.com") ||
         lower.includes("auth-recovery-9281.net") ||
-        lower.includes("sample-phish")
+        lower.includes("sample-phish") ||
+        lower.includes("paypa1") ||
+        lower.includes("g00gle") ||
+        lower.includes("amaz0n") ||
+        lower.includes("micros0ft")
       );
     }
 
     async function toggleSiteBlockState(url, currentAction) {
       const isUnblocking = currentAction === "BLOCKED";
       const endpoint = isUnblocking ? "/api/unblock" : "/api/block";
-      await fetch(endpoint, {
+      const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url })
       });
-      await refreshDashboard();
+      const data = await res.json().catch(() => ({}));
+      showToast(isUnblocking ? "Website unblocked and allowed" : "Website blocked by security policy");
+      await refreshDashboard(false);
       if (isUnblocking) {
-        const openTarget = isSyntheticDemoUrl(url)
-          ? `/unblocked-site-view?url=${encodeURIComponent(url)}`
-          : url;
+        const openTarget =
+          data.open_url ||
+          (isSyntheticDemoUrl(url)
+            ? `/unblocked-site-view?url=${encodeURIComponent(url)}`
+            : url);
         window.open(openTarget, "_blank");
       }
+    }
+
+    async function deleteHistoryRow(itemId) {
+      await fetch(`/api/history/${itemId}`, { method: "DELETE" });
+      showToast("Removed log entry");
+      await refreshDashboard(false);
+    }
+
+    async function confirmClearHistory() {
+      const btn = document.getElementById("clearHistoryBtn");
+      if (!clearArmed) {
+        clearArmed = true;
+        btn.querySelector("span").textContent = "Click Again to Confirm";
+        clearTimer = setTimeout(() => {
+          clearArmed = false;
+          btn.querySelector("span").textContent = "Clear History";
+        }, 3500);
+        return;
+      }
+      clearTimeout(clearTimer);
+      clearArmed = false;
+      btn.querySelector("span").textContent = "Clear History";
+      await fetch("/api/history/clear", { method: "POST" });
+      showToast("All scan history cleared");
+      await refreshDashboard(false);
     }
 
     function renderFilteredTable() {
       const searchVal = (document.getElementById("searchInput").value || "").toLowerCase().trim();
       const tbody = document.getElementById("historyTableBody");
+      const baseList = getDeduplicatedList(cachedHistory);
 
-      const filtered = cachedHistory.filter((item) => {
+      const filtered = baseList.filter((item) => {
         if (activeFilter !== "ALL" && item.status !== activeFilter) return false;
         if (!searchVal) return true;
         const reasonsStr = (item.reasons || [item.primary_reason]).join(" ").toLowerCase();
         return (
           item.url.toLowerCase().includes(searchVal) ||
+          (item.hostname || "").toLowerCase().includes(searchVal) ||
           item.threat_category.toLowerCase().includes(searchVal) ||
           reasonsStr.includes(searchVal)
         );
       });
 
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:28px;color:var(--text-muted);">No matching website records found.</td></tr>`;
+      const shown = filtered.slice(0, visibleLimit);
+      document.getElementById("tableCountInfo").textContent =
+        `Showing ${shown.length} of ${filtered.length} ${uniqueSitesOnly ? "unique websites" : "scan events"}`;
+
+      const showMoreBtn = document.getElementById("showMoreBtn");
+      showMoreBtn.style.display = filtered.length > visibleLimit ? "inline-flex" : "none";
+
+      if (shown.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--text-muted);">No websites match the current filter. Try scanning a URL above or clearing your search.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = filtered
+      tbody.innerHTML = shown
         .map((item) => {
+          const host = displayHost(item.url, item.hostname);
           const isDangerOrWarn = item.status === "DANGEROUS" || item.status === "SUSPICIOUS";
-          const reasonClass = isDangerOrWarn ? "reason-cell-red" : "reason-cell-safe";
           const riskColor =
             item.status === "DANGEROUS"
               ? "var(--danger)"
               : item.status === "SUSPICIOUS"
               ? "var(--warn)"
               : "var(--safe)";
-          const reasonsList = (item.reasons || [item.primary_reason]).join(" • ");
-          const safeUrl = item.url.replace(/'/g, "\\'");
+
+          const allReasons = item.reasons && item.reasons.length ? item.reasons : [item.primary_reason];
+          const primaryReason = allReasons[0] || "Standard security check passed";
+          const extraCount = Math.max(0, allReasons.length - 1);
+          const safeUrlJs = JSON.stringify(item.url);
 
           const toggleBtnHtml =
             item.action === "BLOCKED"
-              ? `<button class="btn-toggle-unblock" onclick="toggleSiteBlockState('${safeUrl}', 'BLOCKED')">Unblock Site</button>`
-              : `<button class="btn-toggle-block" onclick="toggleSiteBlockState('${safeUrl}', '${item.action}')">Block Site</button>`;
+              ? `<button class="btn-sm btn-unblock" onclick='toggleSiteBlockState(${safeUrlJs}, "BLOCKED")'>Unblock</button>`
+              : `<button class="btn-sm btn-block" onclick='toggleSiteBlockState(${safeUrlJs}, "${item.action}")'>Block</button>`;
 
           return `
             <tr>
               <td>
-                <div style="font-family:Consolas,monospace;font-weight:700;color:var(--text-main);word-break:break-all;max-width:310px;">
-                  ${item.url}
-                </div>
-                <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">
-                  ${item.threat_category} • ${item.timestamp}
-                </div>
+                <div class="site-host">${escapeHtml(host)}</div>
+                <div class="site-url-sub" title="${escapeHtml(item.url)}">${escapeHtml(item.url)}</div>
+                <div class="site-meta-line">${escapeHtml(item.threat_category)} • ${escapeHtml(item.timestamp)}</div>
               </td>
-              <td><span class="badge badge-${item.status}">${item.status}</span></td>
               <td>
+                <span class="badge badge-${item.status}">${item.status}</span>
                 <div class="risk-cell-wrap">
-                  <strong style="color:${riskColor};min-width:42px;">${item.risk_score}%</strong>
+                  <strong style="color:${riskColor};font-size:12.5px;min-width:38px;">${item.risk_score}%</strong>
                   <div class="risk-mini-bar">
                     <div class="risk-mini-fill" style="width:${Math.min(100, item.risk_score)}%;background:${riskColor};"></div>
                   </div>
                 </div>
               </td>
-              <td class="${reasonClass}">${reasonsList}</td>
+              <td>
+                <div class="finding-text ${isDangerOrWarn ? "finding-danger" : ""}">${escapeHtml(primaryReason)}</div>
+                ${extraCount > 0 ? `<button class="more-pill" onclick="openSignalModal(${item.id})">+${extraCount} more signals</button>` : ""}
+              </td>
               <td><span class="action-tag action-${item.action}">${item.action}</span></td>
               <td>
-                <div style="display:flex;gap:6px;align-items:center;">
+                <div class="row-actions">
                   ${toggleBtnHtml}
-                  <button class="btn-inspect" onclick="openSignalModal(${item.id})">12 Signals</button>
+                  <button class="btn-sm btn-inspect" onclick="openSignalModal(${item.id})">Details</button>
+                  <button class="btn-icon-del" onclick="deleteHistoryRow(${item.id})" title="Delete log entry" aria-label="Delete row">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                  </button>
                 </div>
               </td>
             </tr>
@@ -1527,38 +1849,64 @@
       const item = cachedHistory.find((i) => i.id === itemId);
       if (!item) return;
 
-      document.getElementById("modalTitle").textContent = `Security Inspection (${item.status} - ${item.risk_score}% Risk)`;
+      document.getElementById("modalTitle").textContent = `Security Inspection (${item.status} — ${item.risk_score}% Risk)`;
       document.getElementById("modalUrl").textContent = item.url;
 
       const sig = item.security_signals || {};
-      const isDanger = item.status !== "SAFE";
+      const isDanger = item.status === "DANGEROUS";
+      const isWarn = item.status === "SUSPICIOUS";
+      const reasonColor = isDanger ? "#dc2626" : isWarn ? "#b45309" : "#15803d";
+      const boxClass = isDanger
+        ? "inspector-reasons-box inspector-reasons-red"
+        : isWarn
+        ? "inspector-reasons-box inspector-reasons-warn"
+        : "inspector-reasons-box inspector-reasons-safe";
+
       const reasonsHtml = (item.reasons || [item.primary_reason])
-        .map((r) => `<li style="color:${isDanger ? '#dc2626' : '#16a34a'};font-weight:700;margin-bottom:5px;">• ${r}</li>`)
+        .map((r) => `<li style="color:${reasonColor};font-weight:600;margin-bottom:5px;font-size:13px;">• ${escapeHtml(r)}</li>`)
         .join("");
 
-      document.getElementById("modalBody").innerHTML = `
-        <div class="${isDanger ? 'inspector-reasons-red' : 'inspector-reasons-safe'}">
-          <div style="font-size:12px;font-weight:800;color:${isDanger ? '#dc2626' : '#16a34a'};text-transform:uppercase;margin-bottom:6px;">
-            ${isDanger ? 'WHY THIS WEBSITE WAS BLOCKED / FLAGGED:' : 'SECURITY VERIFICATION:'}
+      const isDup = Boolean(sig.is_duplicate_site);
+      const dupBrand = sig.impersonated_brand || "Official Site";
+      const origUrl = sig.original_website || "";
+
+      const dupHtml = isDup && origUrl
+        ? `
+          <div style="background:#eff6ff;border:1.5px solid #2563eb;border-radius:10px;padding:12px 14px;margin-bottom:14px;">
+            <div style="font-size:11.5px;font-weight:800;color:#1d4ed8;margin-bottom:4px;">
+              DUPLICATE / FAKE WEBSITE DETECTED (${escapeHtml(dupBrand.toUpperCase())})
+            </div>
+            <div style="font-size:13px;font-weight:600;color:#0f172a;margin-bottom:8px;">
+              Original Website: <a href="${escapeHtml(origUrl)}" target="_blank" style="color:#15803d;font-weight:700;">${escapeHtml(origUrl)}</a>
+            </div>
           </div>
-          <ul style="list-style:none;font-size:13.5px;">${reasonsHtml}</ul>
+        `
+        : "";
+
+      document.getElementById("modalBody").innerHTML = `
+        ${dupHtml}
+        <div class="${boxClass}">
+          <div style="font-size:11.5px;font-weight:800;color:${reasonColor};text-transform:uppercase;margin-bottom:6px;">
+            ${isDanger ? "Reasons Website Was Blocked:" : isWarn ? "Suspicious Indicators Detected:" : "Security Verification:"}
+          </div>
+          <ul style="list-style:none;">${reasonsHtml}</ul>
         </div>
-        <h4 style="font-size:13px;font-weight:800;color:var(--text-secondary);text-transform:uppercase;margin-bottom:10px;">
-          Extracted 12 Cybersecurity Signals
+        <h4 style="font-size:12px;font-weight:800;color:var(--text-secondary);text-transform:uppercase;margin-bottom:10px;letter-spacing:0.4px;">
+          12 Extracted Cybersecurity Signals
         </h4>
         <div class="signals-12-grid">
           <div class="sig-box"><span class="sig-box-label">1. URL Length</span><span class="sig-box-val">${sig.url_length ?? item.url.length} chars</span></div>
           <div class="sig-box"><span class="sig-box-label">2. Special Characters</span><span class="sig-box-val">${sig.special_char_count ?? 0}</span></div>
           <div class="sig-box"><span class="sig-box-label">3. Subdomain Count</span><span class="sig-box-val">${sig.subdomain_count ?? 0}</span></div>
-          <div class="sig-box"><span class="sig-box-label">4. Raw IP Address</span><span class="sig-box-val">${sig.uses_ip_address ? 'Yes (High Risk)' : 'No'}</span></div>
-          <div class="sig-box"><span class="sig-box-label">5. HTTPS Available</span><span class="sig-box-val">${sig.https_available ? 'Yes (Encrypted)' : 'No (Plain HTTP)'}</span></div>
-          <div class="sig-box"><span class="sig-box-label">6. Bait / Phish Words</span><span class="sig-box-val">${(sig.suspicious_words || []).join(', ') || 'None'}</span></div>
-          <div class="sig-box"><span class="sig-box-label">7.Valid SSL</span><span class="sig-box-val">${sig.ssl_valid ? 'Valid' : 'Invalid / Missing'}</span></div>
-          <div class="sig-box"><span class="sig-box-label">8. Domain Age</span><span class="sig-box-val">${sig.domain_age_years ?? 1.0} yrs</span></div>
+          <div class="sig-box"><span class="sig-box-label">4. Raw IP Address</span><span class="sig-box-val">${sig.uses_ip_address ? "Yes (High Risk)" : "No"}</span></div>
+          <div class="sig-box"><span class="sig-box-label">5. HTTPS Encryption</span><span class="sig-box-val">${sig.https_available ? "Yes (Encrypted)" : "No (Plain HTTP)"}</span></div>
+          <div class="sig-box"><span class="sig-box-label">6. Security Pattern Check</span><span class="sig-box-val">${(sig.suspicious_words && sig.suspicious_words.length > 0) ? "Suspicious Patterns Flagged" : "Clean"}</span></div>
+          <div class="sig-box"><span class="sig-box-label">7. SSL Certificate</span><span class="sig-box-val">${sig.ssl_valid ? "Valid" : "Invalid / Missing"}</span></div>
+          <div class="sig-box"><span class="sig-box-label">8. Est. Domain Age</span><span class="sig-box-val">${sig.domain_age_years ?? 1.0} yrs</span></div>
           <div class="sig-box"><span class="sig-box-label">9. Redirect Count</span><span class="sig-box-val">${sig.redirect_count ?? 0}</span></div>
-          <div class="sig-box"><span class="sig-box-label">10. External Links</span><span class="sig-box-val">${sig.external_links_ratio !== undefined ? Math.round(sig.external_links_ratio * 100) + '%' : 'N/A'}</span></div>
-          <div class="sig-box"><span class="sig-box-label">11. Threat Category</span><span class="sig-box-val">${item.threat_category}</span></div>
-          <div class="sig-box"><span class="sig-box-label">12. Final Action</span><span class="sig-box-val">${item.action}</span></div>
+          <div class="sig-box"><span class="sig-box-label">10. External Links Ratio</span><span class="sig-box-val">${sig.external_links_ratio !== undefined ? Math.round(sig.external_links_ratio * 100) + "%" : "N/A"}</span></div>
+          <div class="sig-box"><span class="sig-box-label">11. Threat Category</span><span class="sig-box-val">${escapeHtml(item.threat_category)}</span></div>
+          <div class="sig-box"><span class="sig-box-label">12. Final Action</span><span class="sig-box-val">${escapeHtml(item.action)}</span></div>
         </div>
       `;
 
@@ -1583,7 +1931,7 @@
       inspector.style.display = "block";
       inspector.style.background = "#f8fafc";
       inspector.style.borderColor = "#cbd5e1";
-      inspector.innerHTML = `<div style="font-weight:700;color:var(--text-secondary);">Evaluating URL across 12 security signals and Random Forest model...</div>`;
+      inspector.innerHTML = `<div style="font-weight:600;color:var(--text-secondary);font-size:13.5px;">Analyzing URL across Random Forest ML and 12 security signals...</div>`;
 
       const res = await fetch("/api/scan", {
         method: "POST",
@@ -1595,14 +1943,18 @@
 
       const isDanger = result.status === "DANGEROUS";
       const isWarn = result.status === "SUSPICIOUS";
-      inspector.style.background = isDanger ? "#fff5f5" : isWarn ? "#fffbeb" : "#f0fdf4";
-      inspector.style.borderColor = isDanger ? "#dc2626" : isWarn ? "#d97706" : "#16a34a";
+      inspector.style.background = isDanger ? "#fef2f2" : isWarn ? "#fffbeb" : "#f0fdf4";
+      inspector.style.borderColor = isDanger ? "#fecaca" : isWarn ? "#fde68a" : "#bbf7d0";
+
+      const reasonColor = isDanger ? "#dc2626" : isWarn ? "#b45309" : "#15803d";
+      const boxClass = isDanger
+        ? "inspector-reasons-box inspector-reasons-red"
+        : isWarn
+        ? "inspector-reasons-box inspector-reasons-warn"
+        : "inspector-reasons-box inspector-reasons-safe";
 
       const reasonsHtml = (result.risk_reasons || [])
-        .map(
-          (r) =>
-            `<li style="color:${isDanger || isWarn ? '#dc2626' : '#15803d'};font-weight:700;margin-bottom:5px;font-size:14px;">• ${r}</li>`
-        )
+        .map((r) => `<li style="color:${reasonColor};font-weight:600;margin-bottom:5px;font-size:13.5px;">• ${escapeHtml(r)}</li>`)
         .join("");
 
       const isDup = Boolean(result.is_duplicate_site || sig.is_duplicate_site);
@@ -1611,27 +1963,24 @@
 
       const duplicateAlertHtml = isDup
         ? `
-          <div style="background:linear-gradient(135deg, #eff6ff 0%, #eef2ff 100%);border:2px solid #2563eb;border-radius:10px;padding:16px 18px;margin-bottom:16px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
-              <strong style="color:#1d4ed8;font-size:13.5px;letter-spacing:0.3px;">
-                DUPLICATE / FAKE WEBSITE DETECTED (IMPERSONATING ${dupBrand.toUpperCase()})
+          <div style="background:linear-gradient(135deg, #eff6ff 0%, #eef2ff 100%);border:1.5px solid #2563eb;border-radius:10px;padding:15px 17px;margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:8px;">
+              <strong style="color:#1d4ed8;font-size:13px;">
+                DUPLICATE / FAKE WEBSITE DETECTED (${escapeHtml(dupBrand.toUpperCase())})
               </strong>
-              <span style="background:#dbeafe;color:#1e40af;font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px;">
-                Verified Original Site Available
+              <span style="background:#dbeafe;color:#1e40af;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;">
+                Official Site Verified
               </span>
             </div>
-            <p style="font-size:14.5px;font-weight:700;color:#0f172a;margin:0 0 10px 0;line-height:1.5;">
+            <p style="font-size:13.5px;font-weight:600;color:#0f172a;margin:0 0 10px 0;">
               “This appears to be a duplicate or fake website. The original website is available. Do you want to open the original website instead?”
             </p>
-            <div style="font-size:13px;font-weight:700;color:#15803d;margin-bottom:12px;">
-              Original Website: <a href="${origUrl}" target="_blank" style="color:#15803d;text-decoration:underline;">${origUrl}</a>
-            </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <a href="${origUrl}" target="_blank" style="background:#2563eb;color:#ffffff;text-decoration:none;padding:9px 18px;border-radius:8px;font-weight:800;font-size:13.5px;display:inline-flex;align-items:center;gap:6px;">
-                <span>Open Original Website (${dupBrand})</span>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+              <a href="${escapeHtml(origUrl)}" target="_blank" style="background:#2563eb;color:#ffffff;text-decoration:none;padding:8px 16px;border-radius:8px;font-weight:700;font-size:13px;">
+                Open Original Website (${escapeHtml(dupBrand)})
               </a>
-              <button type="button" onclick="this.closest('div').parentElement.style.display='none'" style="background:#ffffff;color:#334155;border:1.5px solid #cbd5e1;padding:9px 16px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;">
-                Stay on This Website / Dismiss
+              <button type="button" onclick="this.closest('div').parentElement.style.display='none'" style="background:#ffffff;color:#334155;border:1px solid #cbd5e1;padding:8px 14px;border-radius:8px;font-weight:600;font-size:12.5px;cursor:pointer;">
+                Dismiss
               </button>
             </div>
           </div>
@@ -1640,43 +1989,46 @@
 
       inspector.innerHTML = `
         <div class="inspector-top">
-          <div>
+          <div style="min-width:0;">
             <span class="badge badge-${result.status}">${result.status}</span>
-            <span class="action-tag action-${result.action}" style="margin-left:6px;">ACTION: ${result.action}</span>
-            <span style="margin-left:10px;font-family:Consolas,monospace;font-weight:800;font-size:15px;">${result.url}</span>
+            <span class="action-tag action-${result.action}" style="margin-left:6px;">${result.action}</span>
+            <span style="margin-left:8px;font-family:Consolas,monospace;font-weight:700;font-size:13.5px;word-break:break-all;">${escapeHtml(result.url)}</span>
           </div>
-          <div style="font-size:24px;font-weight:800;color:${isDanger ? '#dc2626' : isWarn ? '#d97706' : '#16a34a'}">
-            Risk Score: ${result.risk_score}%
+          <div style="font-size:20px;font-weight:800;color:${isDanger ? '#dc2626' : isWarn ? '#d97706' : '#16a34a'}">
+            ${result.risk_score}% Risk
           </div>
         </div>
 
         ${duplicateAlertHtml}
 
-        <div class="${isDanger || isWarn ? 'inspector-reasons-red' : 'inspector-reasons-safe'}">
-          <div style="font-size:12px;font-weight:800;color:${isDanger || isWarn ? '#dc2626' : '#15803d'};text-transform:uppercase;margin-bottom:6px;">
-            ${isDanger ? 'WHY THIS WEBSITE IS BLOCKED (RED ALERT):' : isWarn ? 'WHY THIS WEBSITE IS FLAGGED AS SUSPICIOUS:' : 'SECURITY VERIFICATION PASSED:'}
+        <div class="${boxClass}">
+          <div style="font-size:11.5px;font-weight:800;color:${reasonColor};text-transform:uppercase;margin-bottom:6px;">
+            ${isDanger ? "Why Website Was Blocked:" : isWarn ? "Suspicious Warnings:" : "Security Check Passed:"}
           </div>
           <ul style="list-style:none;">${reasonsHtml}</ul>
         </div>
 
         <div class="signals-12-grid">
           <div class="sig-box"><span class="sig-box-label">URL Length</span><span class="sig-box-val">${sig.url_length} chars</span></div>
-          <div class="sig-box"><span class="sig-box-label">Duplicate / Fake Site</span><span class="sig-box-val">${isDup ? 'Yes (' + dupBrand + ')' : 'No'}</span></div>
-          <div class="sig-box"><span class="sig-box-label">Original Website</span><span class="sig-box-val">${isDup ? origUrl : 'N/A'}</span></div>
-          <div class="sig-box"><span class="sig-box-label">Uses IP Address</span><span class="sig-box-val">${sig.uses_ip_address ? 'Yes (High Risk)' : 'No'}</span></div>
-          <div class="sig-box"><span class="sig-box-label">HTTPS Security</span><span class="sig-box-val">${sig.https_available ? 'Yes' : 'No (Unencrypted)'}</span></div>
-          <div class="sig-box"><span class="sig-box-label">Suspicious Words</span><span class="sig-box-val">${(sig.suspicious_words || []).join(', ') || 'None'}</span></div>
+          <div class="sig-box"><span class="sig-box-label">Duplicate / Fake Site</span><span class="sig-box-val">${isDup ? "Yes (" + escapeHtml(dupBrand) + ")" : "No"}</span></div>
+          <div class="sig-box"><span class="sig-box-label">Original Website</span><span class="sig-box-val">${isDup ? escapeHtml(origUrl) : "N/A"}</span></div>
+          <div class="sig-box"><span class="sig-box-label">Uses IP Address</span><span class="sig-box-val">${sig.uses_ip_address ? "Yes (High Risk)" : "No"}</span></div>
+          <div class="sig-box"><span class="sig-box-label">HTTPS Security</span><span class="sig-box-val">${sig.https_available ? "Yes (Encrypted)" : "No (Unencrypted)"}</span></div>
+          <div class="sig-box"><span class="sig-box-label">Security Pattern Check</span><span class="sig-box-val">${(sig.suspicious_words && sig.suspicious_words.length > 0) ? "Suspicious Patterns Flagged" : "Clean"}</span></div>
           <div class="sig-box"><span class="sig-box-label">Domain Age</span><span class="sig-box-val">${sig.domain_age_years} yrs</span></div>
-          <div class="sig-box"><span class="sig-box-label">Threat Category</span><span class="sig-box-val">${result.threat_category}</span></div>
+          <div class="sig-box"><span class="sig-box-label">Threat Category</span><span class="sig-box-val">${escapeHtml(result.threat_category)}</span></div>
         </div>
       `;
 
-      refreshDashboard();
+      refreshDashboard(false);
     }
 
     function exportCsvReport() {
-      if (!cachedHistory || cachedHistory.length === 0) return;
-      const headers = ["ID", "URL", "Status", "Risk_Percentage", "Threat_Category", "Action", "Reasons", "Timestamp"];
+      if (!cachedHistory || cachedHistory.length === 0) {
+        showToast("No scan history available to export");
+        return;
+      }
+      const headers = ["ID", "URL", "Status", "Risk_Percentage", "Threat_Category", "Action", "Primary_Reason", "Timestamp"];
       const rows = cachedHistory.map((item) => [
         item.id,
         `"${item.url.replace(/"/g, '""')}"`,
@@ -1684,7 +2036,7 @@
         `${item.risk_score}%`,
         `"${item.threat_category}"`,
         item.action,
-        `"${(item.reasons || [item.primary_reason]).join("; ").replace(/"/g, '""')}"`,
+        `"${(item.primary_reason || "").replace(/"/g, '""')}"`,
         item.timestamp
       ]);
       const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
@@ -1694,19 +2046,25 @@
       document.body.appendChild(link);
       link.click();
       link.remove();
+      showToast("Exported TraceX_Security_Audit_Report.csv");
     }
 
-    function refreshDashboard() {
+    function refreshDashboard(notify = false) {
       fetchStats();
       fetchHistory();
+      if (notify) showToast("Dashboard synced with live data");
     }
 
     document.getElementById("scanInput").addEventListener("keydown", (e) => {
       if (e.key === "Enter") runLiveScan();
     });
 
-    refreshDashboard();
-    setInterval(refreshDashboard, 5000);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModal();
+    });
+
+    refreshDashboard(false);
+    setInterval(() => refreshDashboard(false), 6000);
   </script>
 </body>
 </html>

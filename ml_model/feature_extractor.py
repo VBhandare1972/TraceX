@@ -310,7 +310,8 @@ def analyze_url_security_signals(url: str, page_metadata: dict = None) -> dict:
     known_indicators = []
     for sig in KNOWN_MALICIOUS_SIGNATURES:
         if sig in url_lower:
-            known_indicators.append(f"Known phishing/malware URL signature matched ('{sig}')")
+            known_indicators.append("Known phishing/malware URL pattern matched")
+            break
 
     duplicate_info = detect_duplicate_website(raw_url, hostname)
     if duplicate_info["is_duplicate_site"]:
@@ -499,10 +500,9 @@ def predict_url(url: str, page_metadata: dict = None) -> dict:
         risk_reasons.append("Unencrypted connection (missing HTTPS or invalid SSL certificate)")
         heuristic_score += 0.20
 
-    # 4. Suspicious words
+    # 4. Suspicious words (do not expose specific matched keywords in user-facing reasons)
     if signals["suspicious_words"]:
-        words_str = ", ".join(f"'{w}'" for w in signals["suspicious_words"][:5])
-        risk_reasons.append(f"Suspicious security/bait keywords in URL ({words_str})")
+        risk_reasons.append("Suspicious security/bait patterns detected in URL")
         heuristic_score += min(0.35, len(signals["suspicious_words"]) * 0.12)
 
     # 5. Suspicious URL patterns

@@ -110,7 +110,14 @@ document.addEventListener("DOMContentLoaded", () => {
       };
       const stayBtn = document.getElementById("popupStayBtn");
       stayBtn.onclick = () => {
-        popupDupBox.style.display = "none";
+        if (currentTabId) {
+          chrome.runtime.sendMessage(
+            { type: "GO_BACK_SAFE", tabId: currentTabId, currentUrl: currentTargetUrl },
+            () => window.close()
+          );
+        } else {
+          popupDupBox.style.display = "none";
+        }
       };
     } else if (popupDupBox) {
       popupDupBox.style.display = "none";

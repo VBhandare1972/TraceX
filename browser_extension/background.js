@@ -3,6 +3,45 @@ const API_BASE = "http://127.0.0.1:8000";
 const scanCache = new Map();
 const bypassedHosts = new Set();
 const manuallyBlockedHosts = new Set();
+const lastSafeUrlByTab = new Map();
+
+function saveLastSafeUrl(tabId, prevUrl, blockedOrCurrentUrl = "") {
+  if (typeof tabId !== "number" || tabId < 0 || !prevUrl) return;
+  if (
+    prevUrl === "about:blank" ||
+    prevUrl.includes("blocked.html") ||
+    prevUrl === blockedOrCurrentUrl
+  ) {
+    return;
+  }
+  if (
+    prevUrl.startsWith("chrome-extension://") &&
+    !prevUrl.includes("dashboard")
+  ) {
+    return;
+  }
+  lastSafeUrlByTab.set(tabId, prevUrl);
+  chrome.storage.local.set({ [`safeBack_${tabId}`]: prevUrl }).catch(() => {});
+}
+
+async function getLastSafeUrl(tabId, avoidUrl = "") {
+  let candidate = lastSafeUrlByTab.get(tabId) || "";
+  if (!candidate) {
+    candidate = await new Promise((resolve) => {
+      chrome.storage.local.get([`safeBack_${tabId}`], (items) => {
+        resolve(items[`safeBack_${tabId}`] || "");
+      });
+    });
+  }
+  if (
+    !candidate ||
+    candidate.includes("blocked.html") ||
+    (avoidUrl && candidate === avoidUrl)
+  ) {
+    return "";
+  }
+  return candidate;
+}
 
 // Sync unblockedSites from persistent storage on startup
 chrome.storage.local.get(["unblockedSites"], (data) => {
@@ -316,12 +355,7 @@ function localFallbackAnalyze(url, isUnblockedAlready = false) {
     score += 22;
   }
   if (matchedWords.length > 0) {
-    reasons.push(
-      `Suspicious security/bait keywords detected (${matchedWords
-        .slice(0, 5)
-        .map((w) => `'${w}'`)
-        .join(", ")})`
-    );
+    reasons.push("Suspicious security/bait patterns detected in URL");
     score += matchedWords.length * 18;
   }
   if (isSuspiciousTld) {
@@ -422,22 +456,39 @@ async function analyzeUrlWithBackend(url, pageMetadata = null) {
   return localFallbackAnalyze(url, unblockedInStorage);
 }
 
+function safeSetBadge(tabId, text, color) {
+  if (typeof tabId !== "number" || tabId < 0) return;
+  try {
+    const p1 = chrome.action.setBadgeText({ tabId, text });
+    if (p1 && typeof p1.catch === "function") p1.catch(() => {});
+    if (color) {
+      const p2 = chrome.action.setBadgeBackgroundColor({ tabId, color });
+      if (p2 && typeof p2.catch === "function") p2.catch(() => {});
+    }
+  } catch (e) {}
+}
+
+async function safeUpdateTab(tabId, url) {
+  if (typeof tabId !== "number" || tabId < 0 || !url) return;
+  try {
+    const tab = await chrome.tabs.get(tabId).catch(() => null);
+    if (!tab) return;
+    await chrome.tabs.update(tabId, { url }).catch(() => {});
+  } catch (e) {}
+}
+
 function updateExtensionBadge(tabId, status, isUnblocked = false) {
-  if (!tabId) return;
+  if (typeof tabId !== "number" || tabId < 0) return;
   if (status === "DANGEROUS" && isUnblocked) {
-    chrome.action.setBadgeText({ tabId, text: "OPEN" });
-    chrome.action.setBadgeBackgroundColor({ tabId, color: "#D97706" });
+    safeSetBadge(tabId, "OPEN", "#D97706");
   } else if (status === "DANGEROUS") {
-    chrome.action.setBadgeText({ tabId, text: "BLK" });
-    chrome.action.setBadgeBackgroundColor({ tabId, color: "#DC2626" });
+    safeSetBadge(tabId, "BLK", "#DC2626");
   } else if (status === "SUSPICIOUS") {
-    chrome.action.setBadgeText({ tabId, text: "WARN" });
-    chrome.action.setBadgeBackgroundColor({ tabId, color: "#D97706" });
+    safeSetBadge(tabId, "WARN", "#D97706");
   } else if (status === "SAFE") {
-    chrome.action.setBadgeText({ tabId, text: "SAFE" });
-    chrome.action.setBadgeBackgroundColor({ tabId, color: "#16A34A" });
+    safeSetBadge(tabId, "SAFE", "#16A34A");
   } else {
-    chrome.action.setBadgeText({ tabId, text: "" });
+    safeSetBadge(tabId, "", null);
   }
 }
 
@@ -474,67 +525,84 @@ function buildBlockedPageUrl(result) {
  * 1. PRE-NAVIGATION INTERCEPTION
  */
 chrome.webNavigation.onBeforeNavigate.addListener(async (details) => {
-  if (details.frameId !== 0) return;
-  const url = details.url;
-  const tabId = details.tabId;
+  try {
+    if (details.frameId !== 0) return;
+    const url = details.url;
+    const tabId = details.tabId;
 
-  if (isInternalOrIgnoredUrl(url)) return;
+    if (typeof tabId !== "number" || tabId < 0 || isInternalOrIgnoredUrl(url)) return;
 
-  // Check persistent storage first: if user unblocked this site, allow it to open!
-  const alreadyUnblocked = await checkIsSiteUnblocked(url);
-  if (alreadyUnblocked) {
-    updateExtensionBadge(tabId, "DANGEROUS", true);
-    return;
-  }
+    // Verify tab still exists (ignores ephemeral preload/prerender tabs)
+    const tabExists = await chrome.tabs.get(tabId).catch(() => null);
+    if (!tabExists) return;
 
-  const aiResult = await analyzeUrlWithBackend(url);
-  if (!aiResult) return;
+    // Remember previous safe page before this navigation commits
+    if (tabExists.url && tabExists.url !== url) {
+      saveLastSafeUrl(tabId, tabExists.url, url);
+    }
 
-  scanCache.set(url, aiResult);
-  chrome.storage.local.set({ [`tab_${tabId}`]: aiResult });
+    // Check persistent storage first: if user unblocked this site, allow it to open!
+    const alreadyUnblocked = await checkIsSiteUnblocked(url);
+    if (alreadyUnblocked) {
+      updateExtensionBadge(tabId, "DANGEROUS", true);
+      return;
+    }
 
-  const isUnblocked = Boolean(aiResult.user_bypassed || (await checkIsSiteUnblocked(url)));
-  updateExtensionBadge(tabId, aiResult.status, isUnblocked);
+    const aiResult = await analyzeUrlWithBackend(url);
+    if (!aiResult) return;
 
-  if (aiResult.status === "DANGEROUS" && !isUnblocked) {
-    const redirectUrl = buildBlockedPageUrl(aiResult);
-    chrome.tabs.update(tabId, { url: redirectUrl });
-  }
+    scanCache.set(url, aiResult);
+    chrome.storage.local.set({ [`tab_${tabId}`]: aiResult }).catch(() => {});
+
+    const isUnblocked = Boolean(aiResult.user_bypassed || (await checkIsSiteUnblocked(url)));
+    updateExtensionBadge(tabId, aiResult.status, isUnblocked);
+
+    if (aiResult.status === "DANGEROUS" && !isUnblocked) {
+      const redirectUrl = buildBlockedPageUrl(aiResult);
+      await safeUpdateTab(tabId, redirectUrl);
+    }
+  } catch (e) {}
 });
 
 /**
  * 2. TAB UPDATE HANDLER
  */
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
-  const url = changeInfo.url || tab.url;
-  if (!url || isInternalOrIgnoredUrl(url)) return;
+  try {
+    const url = changeInfo.url || (tab && tab.url);
+    if (typeof tabId !== "number" || tabId < 0 || !url || isInternalOrIgnoredUrl(url)) return;
 
-  const alreadyUnblocked = await checkIsSiteUnblocked(url);
-  if (alreadyUnblocked) {
-    updateExtensionBadge(tabId, "DANGEROUS", true);
-    return;
-  }
-
-  if (changeInfo.status === "complete") {
-    const result = await analyzeUrlWithBackend(url);
-    if (!result) return;
-
-    scanCache.set(url, result);
-    chrome.storage.local.set({ [`tab_${tabId}`]: result });
-
-    const isUnblocked = Boolean(result.user_bypassed || (await checkIsSiteUnblocked(url)));
-    updateExtensionBadge(tabId, result.status, isUnblocked);
-
-    if (result.status === "DANGEROUS" && !isUnblocked) {
-      const redirectUrl = buildBlockedPageUrl(result);
-      chrome.tabs.update(tabId, { url: redirectUrl });
-    } else if (result.status === "SUSPICIOUS") {
-      chrome.tabs.sendMessage(tabId, {
-        type: "SHOW_SUSPICIOUS_WARNING",
-        data: result
-      }).catch(() => {});
+    const alreadyUnblocked = await checkIsSiteUnblocked(url);
+    if (alreadyUnblocked) {
+      updateExtensionBadge(tabId, "DANGEROUS", true);
+      return;
     }
-  }
+
+    if (changeInfo.status === "complete") {
+      const result = await analyzeUrlWithBackend(url);
+      if (!result) return;
+
+      scanCache.set(url, result);
+      chrome.storage.local.set({ [`tab_${tabId}`]: result }).catch(() => {});
+
+      const isUnblocked = Boolean(result.user_bypassed || (await checkIsSiteUnblocked(url)));
+      updateExtensionBadge(tabId, result.status, isUnblocked);
+
+      if (result.status === "SAFE") {
+        saveLastSafeUrl(tabId, url);
+      }
+
+      if (result.status === "DANGEROUS" && !isUnblocked) {
+        const redirectUrl = buildBlockedPageUrl(result);
+        await safeUpdateTab(tabId, redirectUrl);
+      } else if (result.status === "SUSPICIOUS") {
+        chrome.tabs.sendMessage(tabId, {
+          type: "SHOW_SUSPICIOUS_WARNING",
+          data: result
+        }).catch(() => {});
+      }
+    }
+  } catch (e) {}
 });
 
 /**
@@ -542,20 +610,22 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
  */
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === "ANALYZE_URL") {
-    analyzeUrlWithBackend(message.url, message.pageMetadata).then(async (res) => {
-      if (sender.tab && sender.tab.id && res) {
-        const tabId = sender.tab.id;
-        const isUnblocked = Boolean(res.user_bypassed || (await checkIsSiteUnblocked(message.url)));
-        chrome.storage.local.set({ [`tab_${tabId}`]: res });
-        updateExtensionBadge(tabId, res.status, isUnblocked);
+    analyzeUrlWithBackend(message.url, message.pageMetadata)
+      .then(async (res) => {
+        if (sender.tab && typeof sender.tab.id === "number" && sender.tab.id >= 0 && res) {
+          const tabId = sender.tab.id;
+          const isUnblocked = Boolean(res.user_bypassed || (await checkIsSiteUnblocked(message.url)));
+          chrome.storage.local.set({ [`tab_${tabId}`]: res }).catch(() => {});
+          updateExtensionBadge(tabId, res.status, isUnblocked);
 
-        if (res.status === "DANGEROUS" && !isUnblocked) {
-          const redirectUrl = buildBlockedPageUrl(res);
-          chrome.tabs.update(tabId, { url: redirectUrl });
+          if (res.status === "DANGEROUS" && !isUnblocked) {
+            const redirectUrl = buildBlockedPageUrl(res);
+            await safeUpdateTab(tabId, redirectUrl);
+          }
         }
-      }
-      sendResponse(res);
-    });
+        sendResponse(res);
+      })
+      .catch(() => sendResponse(null));
     return true;
   }
 
@@ -578,10 +648,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ url: targetUrl })
         })
-      ]).finally(() => {
-        if (targetTabId) {
+      ]).finally(async () => {
+        if (typeof targetTabId === "number" && targetTabId >= 0) {
           updateExtensionBadge(targetTabId, "DANGEROUS", true);
-          chrome.tabs.update(targetTabId, { url: openUrl });
+          await safeUpdateTab(targetTabId, openUrl);
         }
         sendResponse({ status: "unblocked", domain: domainKey, openUrl });
       });
@@ -603,22 +673,22 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         body: JSON.stringify({ url: targetUrl })
       })
         .then(() => analyzeUrlWithBackend(targetUrl))
-        .then((res) => {
-          if (targetTabId && res) {
+        .then(async (res) => {
+          if (typeof targetTabId === "number" && targetTabId >= 0 && res) {
             res.status = "DANGEROUS";
             res.action = "BLOCKED";
             res.user_bypassed = false;
             updateExtensionBadge(targetTabId, "DANGEROUS", false);
             const redirectUrl = buildBlockedPageUrl(res);
-            chrome.tabs.update(targetTabId, { url: redirectUrl });
+            await safeUpdateTab(targetTabId, redirectUrl);
           }
           sendResponse({ status: "blocked", domain: domainKey });
         })
-        .catch(() => {
+        .catch(async () => {
           const fallback = localFallbackAnalyze(targetUrl, false);
-          if (targetTabId && fallback) {
+          if (typeof targetTabId === "number" && targetTabId >= 0 && fallback) {
             const redirectUrl = buildBlockedPageUrl(fallback);
-            chrome.tabs.update(targetTabId, { url: redirectUrl });
+            await safeUpdateTab(targetTabId, redirectUrl);
           }
           sendResponse({ status: "blocked", domain: domainKey });
         });
@@ -626,23 +696,47 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
+  // WHEN USER CLICKS GO BACK (SAFE) FROM BLOCKED PAGE, WARNING MODAL, OR POPUP
+  if (message.type === "GO_BACK_SAFE") {
+    const targetTabId = message.tabId || (sender.tab && sender.tab.id);
+    const avoidUrl = message.currentUrl || "";
+
+    (async () => {
+      if (typeof targetTabId !== "number" || targetTabId < 0) {
+        sendResponse({ ok: false });
+        return;
+      }
+      const prevSafe = await getLastSafeUrl(targetTabId, avoidUrl);
+      const destination = prevSafe || "chrome://newtab/";
+      await safeUpdateTab(targetTabId, destination);
+      sendResponse({ ok: true, destination });
+    })();
+    return true;
+  }
+
   if (message.type === "GET_TAB_STATUS") {
     const tabId = message.tabId;
     chrome.storage.local.get([`tab_${tabId}`], async (items) => {
-      if (items[`tab_${tabId}`]) {
-        const res = items[`tab_${tabId}`];
-        const unblocked = await checkIsSiteUnblocked(res.url);
-        if (unblocked) {
-          res.user_bypassed = true;
-          res.action = "UNBLOCKED";
+      try {
+        if (items[`tab_${tabId}`]) {
+          const res = items[`tab_${tabId}`];
+          const unblocked = await checkIsSiteUnblocked(res.url);
+          if (unblocked) {
+            res.user_bypassed = true;
+            res.action = "UNBLOCKED";
+          }
+          sendResponse(res);
+        } else if (message.url && !isInternalOrIgnoredUrl(message.url)) {
+          const res = await analyzeUrlWithBackend(message.url);
+          if (typeof tabId === "number" && tabId >= 0) {
+            chrome.storage.local.set({ [`tab_${tabId}`]: res }).catch(() => {});
+            updateExtensionBadge(tabId, res?.status, res?.user_bypassed);
+          }
+          sendResponse(res);
+        } else {
+          sendResponse(null);
         }
-        sendResponse(res);
-      } else if (message.url && !isInternalOrIgnoredUrl(message.url)) {
-        const res = await analyzeUrlWithBackend(message.url);
-        chrome.storage.local.set({ [`tab_${tabId}`]: res });
-        updateExtensionBadge(tabId, res?.status, res?.user_bypassed);
-        sendResponse(res);
-      } else {
+      } catch (e) {
         sendResponse(null);
       }
     });

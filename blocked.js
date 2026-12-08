@@ -155,11 +155,11 @@ document.addEventListener("DOMContentLoaded", () => {
     { label: "HTTPS Encrypted", value: signals.https_available ? "Yes" : "No (Unsecured HTTP)" },
     { label: "Valid SSL Certificate", value: signals.ssl_valid ? "Valid" : "Invalid / Missing" },
     {
-      label: "Suspicious Keywords",
+      label: "Security Pattern Check",
       value:
         signals.suspicious_words && signals.suspicious_words.length > 0
-          ? signals.suspicious_words.join(", ")
-          : "None"
+          ? "Suspicious Patterns Flagged"
+          : "Clean"
     },
     {
       label: "Est. Domain Age",
@@ -179,11 +179,21 @@ document.addEventListener("DOMContentLoaded", () => {
     .join("");
 
   function handleGoBack() {
-    if (window.history.length > 2) {
-      window.history.go(-2);
-    } else {
-      window.location.href = "http://127.0.0.1:8000/dashboard";
-    }
+    chrome.runtime.sendMessage(
+      {
+        type: "GO_BACK_SAFE",
+        currentUrl: targetUrl
+      },
+      (res) => {
+        if (chrome.runtime.lastError || !res || !res.ok) {
+          if (window.history.length > 2) {
+            window.history.go(-2);
+          } else {
+            window.location.replace("https://www.google.com");
+          }
+        }
+      }
+    );
   }
 
   function isSyntheticTestUrl(url) {

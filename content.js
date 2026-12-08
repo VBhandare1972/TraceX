@@ -193,10 +193,33 @@
     document
       .getElementById("tracex-leave-btn")
       .addEventListener("click", () => {
-        if (window.history.length > 1) {
-          window.history.back();
-        } else {
-          window.location.href = isDup ? origUrl : "https://www.google.com";
+        const leaveBtn = document.getElementById("tracex-leave-btn");
+        if (leaveBtn) {
+          leaveBtn.disabled = true;
+          leaveBtn.textContent = "Going Back...";
+        }
+        try {
+          chrome.runtime.sendMessage(
+            {
+              type: "GO_BACK_SAFE",
+              currentUrl: window.location.href
+            },
+            (res) => {
+              if (chrome.runtime.lastError || !res || !res.ok) {
+                if (window.history.length > 1) {
+                  window.history.back();
+                } else {
+                  window.location.replace(isDup ? origUrl : "https://www.google.com");
+                }
+              }
+            }
+          );
+        } catch (e) {
+          if (window.history.length > 1) {
+            window.history.back();
+          } else {
+            window.location.replace(isDup ? origUrl : "https://www.google.com");
+          }
         }
       });
 
